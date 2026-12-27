@@ -1,0 +1,38 @@
+Lovely Serif for the Web  /  v{{VERSION}}
+https://github.com/daikintosh/Lovely-Serif/releases/tag/v{{VERSION}}
+
+日本語
+
+1. ZIP を展開します。index.html は試し書き用、examples/html/index.html は最小の実装例です。
+2. サイトの HTML と同じ階層に fonts/ をコピーします。再配布時は LICENSE と licenses/ も一緒に置きます。
+3. 次の link は head に、p は body に入れてください。
+
+<link rel="stylesheet" href="./fonts/lovely-serif.css">
+<p class="lovely-serif" lang="ja">文字から、美しさを。</p>
+<p class="lovely-serif-std" lang="en">Tōkyō → Ōsaka</p>
+
+通常版を使うクラス名は lovely-serif、軽量版は lovely-serif-std。どちらもウェイトは 400 のみです。
+軽量版には常用漢字2,136字をすべて収録しています。名前や地名には通常版がおすすめです。
+表示できない文字には環境の代替書体が使われます。縦書きは CSS で writing-mode: vertical-rl を指定します。
+ローカルファイルの読み込みが制限される場合は、単体版の見本を開くか、展開先で下のコマンドを実行します。
+
+English
+
+1. Extract the ZIP. Open index.html to try the font or examples/html/index.html for a minimal page.
+2. Copy fonts/ next to your HTML. Include LICENSE and licenses/ when distributing the font.
+3. Use the link above in the head and the paragraphs in the body.
+
+Use lovely-serif for Full or lovely-serif-std for the lighter subset. Both are Regular 400. Std covers all 2,136 Jōyō kanji. Use Full for names and check the actual glyphs. Set writing-mode: vertical-rl for vertical text.
+If your browser restricts local fonts, try the standalone specimen or serve the extracted folder locally.
+
+python3 -m http.server 8080 --bind 127.0.0.1
+http://127.0.0.1:8080/
+
+Next.js
+Node.js 24 / npm
+cd examples/next
+npm ci --ignore-scripts
+npm run dev
+http://127.0.0.1:3000/
+
+SIL Open Font License 1.1 · LICENSE · licenses/

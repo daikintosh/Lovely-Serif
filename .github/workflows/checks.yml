@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: check-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   fonts:
     runs-on: ubuntu-24.04
@@ -63,10 +63,11 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
-          .venv/bin/python scripts/make_preview.py --standalone
+          .venv/bin/python scripts/package_release.py --out dist/web
+          unzip -q dist/web/LovelySerif-Web.zip -d dist/extracted
           npm ci --ignore-scripts --no-fund
           ./node_modules/.bin/playwright install --with-deps chromium webkit
-          npm test
+          SPECIMEN=dist/web/LovelySerif-Specimen.html WEB_PREVIEW=dist/extracted/index.html npm test
   next:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

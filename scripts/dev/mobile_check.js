@@ -105,6 +105,15 @@ async function test(browser, base, target, width, language, dark) {
     assert.equal(await page.locator('#font').inputValue(), '0');
     assert.equal(await input.evaluate(e => e.value === e.defaultValue), true);
     assert.equal(await page.locator('#liga').isChecked(), true);
+    // Lazy comparison art sits above the code. Loading it must not move the target.
+    const codeTop = () => page.locator('#copy').evaluate(e => e.getBoundingClientRect().top + scrollY);
+    const before = await codeTop();
+    await page.locator('#copy').scrollIntoViewIfNeeded();
+    await page.evaluate(() => Promise.all(Array.from(document.images, img => {
+      img.loading = 'eager';
+      return img.decode();
+    })));
+    assert.ok(Math.abs(await codeTop() - before) <= 1, 'specimen shifted while loading the artwork');
     await page.locator('#copy').click();
     await page.waitForFunction(() => document.querySelector('#copied').textContent.length > 0);
     assert.equal(await page.evaluate(allowed =>
@@ -113,9 +122,6 @@ async function test(browser, base, target, width, language, dark) {
     await page.locator('#use summary').click();
     await overflow();
     assert.equal(await page.locator('#error').isVisible(), false);
-    await page.evaluate(async () => {
-      await Promise.all(Array.from(document.images, img => { img.loading = 'eager'; return img.decode(); }));
-    });
     assert.equal(await page.locator('.art img').count(), 6);
     assert.deepEqual(problems, []);
   } finally { await page.close(); }

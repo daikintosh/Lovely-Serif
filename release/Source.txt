@@ -1,0 +1,18 @@
+Lovely Serif Regular  /  v{{VERSION}}
+https://github.com/daikintosh/Lovely-Serif/tree/v{{VERSION}}
+
+日本語
+
+展開した LovelySerif-Regular.ufo を UFO 3 対応のフォントエディタで開いてください。
+字形、字幅、縦組み用メトリクス、カーニングを収録しています。
+縦組みや合字などの OpenType テーブルは Python で生成するため、UFO 単体の書き出しとは異なります。
+再ビルドには上記のタグのソース一式を使い、docs/BUILD.md を参照してください。
+ビルド時に UFO は再生成されます。編集する場合は別のコピーを使ってください。
+
+English
+
+Open the extracted LovelySerif-Regular.ufo in a UFO 3 editor. It contains the outlines, horizontal and vertical metrics and kerning.
+Vertical substitutions, ligatures and other OpenType layout data are assembled by the Python build.
+Use the tagged repository above and docs/BUILD.md to reproduce the release. Keep edits in a separate copy because rebuilding regenerates the UFO.
+
+SIL Open Font License 1.1 · LICENSE · licenses/

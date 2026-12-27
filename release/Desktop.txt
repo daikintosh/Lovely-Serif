@@ -1,0 +1,25 @@
+Lovely Serif Regular 400  /  v{{VERSION}}
+https://github.com/daikintosh/Lovely-Serif/releases/tag/v{{VERSION}}
+
+日本語
+
+1. この ZIP を展開します。すでに同じ書体がある場合は、元のファイルを保管して重複を避けてください。
+2. OTF と TTF は同じ名前、同じウェイトのフォントです。どちらか片方だけを使います。迷ったら OTF がおすすめです。
+3. Mac では OTF をダブルクリックし、Font Book でプレビューと検証結果を確認してからインストールします。Windows ではファイルを右クリックし、インストールを選びます。
+4. 使いたいアプリを開き直し、Lovely Serif または ラブリーセリフ を探します。ウェイトは Regular です。
+
+日本語と英語の本文、見出し、縦組みでお試しください。
+ゑ・ヱ・ヹ・㋽、絵文字全般や異体字セレクタには対応していません。人名は印刷前に字形を確認してください。
+商用利用可。フォントの再配布には同梱の著作権表示とライセンスが必要です。
+
+English
+
+1. Unzip this download. If you have an older copy, keep a backup and avoid duplicate installations.
+2. Install one format only. OTF is the default choice. TTF is an alternative with the same family and weight.
+3. On a Mac, double-click the OTF, review the preview and validation results in Font Book, and choose Install. On Windows, right-click the file and choose Install.
+4. Reopen your app and choose Lovely Serif Regular. The Japanese family name is ラブリーセリフ.
+
+Try a Japanese paragraph, a vertical caption, or a line of English. Check names before printing. The font omits ゑ, ヱ, ヹ and ㋽. It does not provide emoji coverage or variation sequences.
+Commercial use is welcome. Keep the copyright and license notices with any redistributed font.
+
+SIL Open Font License 1.1 · LICENSE · licenses/

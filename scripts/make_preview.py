@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from lovelyserif import config as C
 
+ARTWORK = ("uni6C38", "uni7F8E", "uni304B", "uni3059", "m", "a")
+
 
 def inline(path, mime):
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
@@ -41,7 +43,7 @@ def render(standalone=False, web_zip=False):
         LICENSE=escape("\n\n".join("\n".join(line.rstrip() for line in f.read_text(encoding="utf-8").splitlines()) for f in (
             ROOT / "LICENSE", *sorted((ROOT / "licenses").glob("OFL-*.txt"))))),
     )
-    for name in ("uni6C38", "uni7F8E", "uni304B", "uni3059", "m", "a"):
+    for name in ARTWORK:
         art = ROOT / "reports" / "compare" / (name + ".svg")
         data["ART_"+name] = inline(art, "image/svg+xml") if standalone else prefix+"reports/compare/"+art.name
     for key, value in data.items():
