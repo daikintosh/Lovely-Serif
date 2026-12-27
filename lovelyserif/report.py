@@ -64,7 +64,7 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
         joyo = data.read_text(encoding="utf-8").strip()
         missing = [ch for ch in joyo if ord(ch) not in cmap]
         cov_lines.append(f"\n{label} kanji list ({len(joyo)}): {len(joyo)-len(missing)} present, missing: {''.join(missing) or 'none'}")
-    open(os.path.join(report_dir, "coverage.md"), "w", encoding="utf-8").write("\n".join(cov_lines) + "\n")
+    (Path(report_dir) / "coverage.md").write_text("\n".join(cov_lines) + "\n", encoding="utf-8")
     # --- summary ---------------------------------------------------------------
     lines = ["# Glyph status summary", "",
              f"Total glyphs: {len(rows)}", "",
@@ -76,19 +76,25 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
               "arrows, math, enclosed symbols, etc.). Full list in glyph_status.csv (column `modified`).", "",
               "Filters legend: soften_corners(n) = n corners filleted · smooth_joins(n) = n tangent breaks smoothed · "
               "remove_overlaps = contours unioned (Nanum TrueType sources) · hand_edit = per-glyph edit from lovelyserif/edits.py"]
-    open(os.path.join(report_dir, "glyph_status.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    json.dump({"by_category": by_cat, "modified_by_category": mod_cat, "hand_edited": [r["glyph"] for r in hand],
-               "total": len(rows)}, open(os.path.join(report_dir, "summary.json"), "w"), ensure_ascii=False, indent=1)
+    (Path(report_dir) / "glyph_status.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    summary = {"by_category": by_cat, "modified_by_category": mod_cat,
+               "hand_edited": [r["glyph"] for r in hand], "total": len(rows)}
+    (Path(report_dir) / "summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     # --- before/after SVGs --------------------------------------------------------
     index = ["<!doctype html><meta charset='utf-8'><title>Lovely Serif — before / after</title>",
-             "<style>body{font-family:sans-serif;background:#fafafa;margin:24px}figure{margin:0 0 28px}figcaption{color:#555;font-size:13px}</style>",
-             "<h1>Lovely Serif — outline comparisons (before = upstream, after = Lovely Serif)</h1>"]
+             "<meta name='viewport' content='width=device-width, initial-scale=1'>",
+             "<style>body{font:16px/1.6 system-ui;background:#f8f5ee;color:#26241f;max-width:980px;margin:4vw auto;padding:0 16px}"
+             "h1{font-weight:400}figure{margin:40px 0}img{width:100%}figcaption{color:#555;font-size:13px;overflow-wrap:anywhere}</style>",
+             "<h1>Lovely Serif · 輪郭比較</h1>",
+             "<p>左から、組み立て直後の輪郭、仕上がり、重ね合わせ。</p>"
+             "<p>Assembled outlines before shaping, final forms and overlays. Ligatures already use the new Latin components in the first column.</p>"]
     for name in FEATURED:
         if name not in m.glyphs or name not in m.originals:
             continue
         b = m.originals[name]; a = m.glyphs[name]
         svg = compare_svg(b, a, size=300, title=f"{name} {''.join(chr(c) for c in a.unicodes)} · {' '.join(a.notes)}")
-        open(os.path.join(cmp_dir, f"{name}.svg"), "w", encoding="utf-8").write(svg)
+        (Path(cmp_dir) / f"{name}.svg").write_text(svg, encoding="utf-8")
         title = escape(f"{name} {''.join(chr(c) for c in a.unicodes)} — {' · '.join(a.notes)}")
         index.append(f"<figure><img src='compare/{name}.svg' alt='{name}'><figcaption>{title}</figcaption></figure>")
-    open(os.path.join(report_dir, "compare.html"), "w", encoding="utf-8").write("\n".join(index))
+    (Path(report_dir) / "compare.html").write_text("\n".join(index) + "\n", encoding="utf-8")

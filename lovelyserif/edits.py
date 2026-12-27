@@ -273,8 +273,8 @@ def edit_ka(g: Glyph) -> Glyph:
     g = g.copy()
     # the dot is the final stroke: its flick back to the left runs out longer and finer.
     # Its right side stays put, so the sidebearing is unchanged.
-    if brush_exit(g, a=(709, 259), b=(715, 235), extend=9, thin=3, radius=80):
-        g.notes.append("edit: dot exit 9, thin 3")
+    if brush_exit(g, a=(709, 259), b=(715, 235), extend=9, thin=2.5, radius=80):
+        g.notes.append("edit: dot exit 9, thin 2.5")
     return g
 
 
@@ -282,8 +282,8 @@ def edit_ka(g: Glyph) -> Glyph:
 def edit_su(g: Glyph) -> Glyph:
     g = g.copy()
     # the tail was the bluntest exit of the six (28 units): lengthen it and bring it in line with り
-    if brush_exit(g, a=(299, -40), b=(312, -65), extend=11, thin=3):
-        g.notes.append("edit: tail 11, thin 3")
+    if brush_exit(g, a=(299, -40), b=(312, -65), extend=11.25, thin=3):
+        g.notes.append("edit: tail 11.25, thin 3")
     return g
 
 
@@ -296,8 +296,8 @@ VERT_EXITS = {
     "uni3042.vert": dict(a=(432, -15), b=(436, -36), extend=11, lift=3),             # あ
     "uni306E.vert": dict(a=(480, 11), b=(491, -9), extend=13),                       # の
     "uni308A.vert": dict(a=(388, -46), b=(400, -68), extend=10),                     # り
-    "uni304B.vert": dict(a=(696, 259), b=(701, 235), extend=8.5, thin=3, radius=76),  # か
-    "uni3059.vert": dict(a=(307, -34), b=(320, -58), extend=10.5, thin=3),           # す
+    "uni304B.vert": dict(a=(696, 259), b=(701, 235), extend=9, thin=2.5, radius=76),  # か
+    "uni3059.vert": dict(a=(307, -34), b=(320, -58), extend=11.5, thin=3),           # す
 }
 
 
