@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="v$(python -c 'import lovelyserif; print(lovelyserif.__version__)')"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           if [[ "$GITHUB_EVENT_NAME" == create ]]; then
             test "$GITHUB_REF_NAME" = "publish/$tag"
           else
@@ -101,17 +101,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ && "$NOTES" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ && "$NOTES" =~ ^[0-9a-f]{64}$ ]] || exit 1
           echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check --strict -
           echo "$NOTES  NOTES.md" | sha256sum --check --strict -
-          diff -u <(printf '%s\n' LovelySerif-{Desktop.zip,Source.zip,Specimen.html,Web.zip}) <(cut -c67- SHA256SUMS.txt)
+          files=(LovelySerif-Desktop.zip LovelySerif-Source.zip LovelySerif-Specimen.html LovelySerif-Web.zip)
+          printf '%s\n' "${files[@]}" > "$RUNNER_TEMP/release-files.txt"
+          cut -c67- SHA256SUMS.txt | diff -u "$RUNNER_TEMP/release-files.txt" -
           sha256sum --check --strict SHA256SUMS.txt
           test "$GITHUB_SHA" = "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
           test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq 'length')" = 0
           releases=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name')
           if grep -Fxq "$TAG" <<< "$releases"; then echo "Release already exists"; exit 1; fi
-          gh release create "$TAG" LovelySerif-Desktop.zip LovelySerif-Source.zip LovelySerif-Specimen.html LovelySerif-Web.zip SHA256SUMS.txt \
+          gh release create "$TAG" "${files[@]}" SHA256SUMS.txt \
             --repo "$GH_REPO" --target "$GITHUB_SHA" --title "Lovely Serif $TAG · Regular" --notes-file NOTES.md --latest
           gh release view "$TAG" --repo "$GH_REPO" --json tagName,url,isDraft,assets --jq '{tagName,url,isDraft,files:[.assets[].name]}'
   download:
