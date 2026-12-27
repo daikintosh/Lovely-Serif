@@ -33,7 +33,7 @@ def main():
         a.out = os.path.join(ROOT, "tmp/qa-sample" if a.text else "reports")
     if not sources.verify(a.upstream, ["NanumMyeongjo-Regular.ttf", "NotoSerifJP-Regular.otf"]):
         raise SystemExit("Missing or unverified upstream fonts")
-    cps = {ord(c) for c in a.text} | set(range(0x20, 0x7F)) if a.text else COV.target_set()
+    cps = {ord(c) for c in a.text} | set(range(0x20, 0x7F)) | set(range(0xFB00, 0xFB05)) if a.text else COV.target_set()
     noto = B.subset_noto(os.path.join(a.upstream, "NotoSerifJP-Regular.otf"), cps)
     nanum = TTFont(os.path.join(a.upstream, "NanumMyeongjo-Regular.ttf"))
     ng = B.extract_nanum(nanum, COV.latin_set())

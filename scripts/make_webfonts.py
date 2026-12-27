@@ -3,13 +3,15 @@
 
   fonts/LovelySerif-Regular.woff2        full font (JIS X 0213 plane 1 + symbols)   ~2.1 MB
   fonts/LovelySerif-Regular-std.woff2    web subset: Latin, kana, punctuation, JIS level-1 kanji + all 2,136 Jōyō  ~0.8 MB
-  fonts/lovely-serif.css                 ready-to-use @font-face rules (std first, full as fallback via unicode-range)
+  fonts/lovely-serif.css                 ready-to-use @font-face rules (explicit opt-in for each family)
 """
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from lovelyserif import coverage as COV
+from lovelyserif.checks import checklist
+from pathlib import Path
 
 FONTS = os.path.join(ROOT, "fonts")
 
@@ -25,22 +27,28 @@ def level1_kanji():
 
 def main():
     src = os.path.join(FONTS, "LovelySerif-Regular.ttf")
-    font = TTFont(src)
+    font = TTFont(src, recalcTimestamp=False)
     cmap = font.getBestCmap()
     std = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100)) | set(range(0x2010, 0x2027)) | set(range(0x2030, 0x2040))
     std |= set(range(0x3000, 0x3040)) | set(range(0x3041, 0x3100)) | set(range(0x31F0, 0x3200))
     std |= set(range(0xFF01, 0xFF66)) | set(range(0xFF66, 0xFFA0)) | set(range(0xFFE0, 0xFFE7))
     std |= {0x2015, 0x2016, 0x2018, 0x2019, 0x201C, 0x201D, 0x2025, 0x2026, 0x2030, 0x2032, 0x2033, 0x203B, 0x2103, 0x2116, 0x2121, 0x2122}
     std |= set(range(0x2190, 0x2194)) | set(range(0x2460, 0x2474)) | {0x25A0, 0x25A1, 0x25B2, 0x25B3, 0x25BC, 0x25BD, 0x25C6, 0x25C7, 0x25CB, 0x25CE, 0x25CF, 0x2605, 0x2606, 0x266A, 0x266D, 0x266F}
-    std |= level1_kanji()
+    std |= level1_kanji() | set(range(0xFB00, 0xFB05))
+    # All Latin Extended-A forms present in the master, plus currency,
+    # typography and navigation characters used alongside Japanese.
+    std |= set(range(0x0100, 0x0180)) | set(map(ord, "€−↗↘↙↖↔™©‰№〆〒"))
     # every Jōyō kanji (34 of them are outside JIS level 1, e.g. 鬱 丼 嘲 曖 𠮟 剝 頰 塡) plus the
     # widely typed JIS forms of the four 2010 variants
-    joyo = [ord(c) for c in open(os.path.join(ROOT, "data", "joyo.txt"), encoding="utf-8").read().strip()]
+    joyo = [ord(c) for c in checklist("joyo")]
     std |= set(joyo) | {ord(c) for c in "叱剥頬填"}
     std = {cp for cp in std if cp in cmap}
     missing = [chr(cp) for cp in joyo if cp not in std]
     if missing:
         raise SystemExit(f"std subset is missing Jōyō kanji: {''.join(missing)}")
+    for c in "TōkyōŌsakaŒœ€↗−":
+        if ord(c) not in std:
+            raise SystemExit(f"Missing required character: {c}")
     opts = subset.Options()
     opts.flavor = "woff2"
     opts.layout_features = ["*"]
@@ -60,7 +68,7 @@ def main():
   font-style: normal;
   font-display: swap;
 }
-/* Lighter option: load only the standard subset (Latin, kana, punctuation, JIS level-1 kanji) */
+/* Opt in to the smaller subset. Unsupported characters fall back to system fonts. */
 @font-face {
   font-family: "Lovely Serif Std";
   src: url("LovelySerif-Regular-std.woff2") format("woff2");
@@ -68,9 +76,10 @@ def main():
   font-style: normal;
   font-display: swap;
 }
-html { font-family: "Lovely Serif", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.lovely-serif { font-family: "Lovely Serif", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.lovely-serif-std { font-family: "Lovely Serif Std", "Hiragino Mincho ProN", "Yu Mincho", serif; }
 """
-    open(os.path.join(FONTS, "lovely-serif.css"), "w", encoding="utf-8").write(css)
+    (Path(FONTS) / "lovely-serif.css").write_text(css, encoding="utf-8")
     print("wrote", os.path.join(FONTS, "lovely-serif.css"))
 
 

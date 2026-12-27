@@ -7,3 +7,10 @@ __pycache__/
 *.pyc
 /tmp/
 .DS_Store
+.venv/
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+/examples/next/public/
+/examples/next/app/*.woff2

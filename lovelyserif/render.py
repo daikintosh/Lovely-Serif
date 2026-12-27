@@ -1,6 +1,7 @@
 """SVG rendering helpers for previews, comparisons and reports."""
 from __future__ import annotations
 
+from html import escape
 from typing import Iterable, List, Optional, Sequence, Tuple
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -41,7 +42,7 @@ def glyph_svg(glyph: Glyph, size: int = 300, upm: int = 1000, descent: int = 120
                 out.append(f'<circle cx="{n.x}" cy="{n.y}" r="{r}" fill="{col}"/>')
     out.append('</g>')
     if label:
-        out.append(f'<text x="4" y="{h-6}" font-family="sans-serif" font-size="12" fill="#666">{label}</text>')
+        out.append(f'<text x="4" y="{h-6}" font-family="sans-serif" font-size="12" fill="#666">{escape(label)}</text>')
     out.append('</svg>')
     return "\n".join(out)
 
@@ -53,6 +54,8 @@ def compare_svg(before: Glyph, after: Glyph, size: int = 320, upm: int = 1000, d
     cw = int(max(before.width, after.width, upm) * s) + 8
     ch = int((upm + descent) * s) + 30
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{cw*3}" height="{ch}" viewBox="0 0 {cw*3} {ch}" style="background:#fff">']
+    if title:
+        out.append(f"<title>{escape(title)}</title>")
     def panel(ix, g, fill, ghost=None, nodes=False, lab=""):
         out.append(f'<g transform="translate({ix*cw+4},{(upm - descent) * s + 22})"><g transform="scale({s},{-s})">')
         out.append(f'<line x1="0" y1="0" x2="{max(g.width,upm)}" y2="0" stroke="#ccc" stroke-width="{1/s}"/>')
@@ -66,10 +69,10 @@ def compare_svg(before: Glyph, after: Glyph, size: int = 320, upm: int = 1000, d
                     col = "#27c" if n.tag == "fillet" else "#e33"
                     out.append(f'<circle cx="{n.x}" cy="{n.y}" r="{r}" fill="{col}"/>')
         out.append('</g></g>')
-        out.append(f'<text x="{ix*cw+6}" y="16" font-family="sans-serif" font-size="13" fill="#555">{lab}</text>')
+        out.append(f'<text x="{ix*cw+6}" y="16" font-family="sans-serif" font-size="13" fill="#555">{escape(lab)}</text>')
     panel(0, before, "#777", lab=f"before · {before.node_count()} nodes")
     panel(1, after, "#111", lab=f"after · {after.node_count()} nodes")
-    panel(2, after, "rgba(0,0,0,0.10)", ghost=before, nodes=True, lab=title or "overlay (red = original)")
+    panel(2, after, "rgba(0,0,0,0.10)", ghost=before, nodes=True, lab=(title.split()[0] + " · overlay") if title else "overlay")
     out.append('</svg>')
     return "\n".join(out)
 

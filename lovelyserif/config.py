@@ -3,8 +3,14 @@ from __future__ import annotations
 
 from .filters import SoftenParams
 
-VERSION = "0.1.1"
-VERSION_FIXED = 0.101          # head.fontRevision / name ID 5
+from . import __version__ as VERSION
+
+MAJOR, MINOR, PATCH = map(int, VERSION.split("."))
+if MINOR > 9 or PATCH > 99:
+    raise ValueError("Review the three-digit OpenType version scheme")
+VERSION_FIXED = MAJOR + (MINOR * 100 + PATCH) / 1000
+PROJECT_URL = "https://github.com/daikintosh/Lovely-Serif"
+BUILD_EPOCH = 1798387200  # 2026-12-27 16:00 UTC. Keep constant for this release.
 FAMILY = "Lovely Serif"
 FAMILY_JA = "ラブリーセリフ"
 STYLE = "Regular"

@@ -115,6 +115,23 @@ class Glyph:
         self.contours = new_contours
         return removed
 
+    def trim_backtracks(self) -> int:
+        """Collapse exact straight A → B → A spurs without moving the curve at A."""
+        count = 0
+        for c in self.contours:
+            if len(c) < 5:
+                continue
+            for j, mid in enumerate(c):
+                a, b = c[j - 1], c[(j + 1) % len(c)]
+                if (a.pt == b.pt and a.pt != mid.pt and
+                        a.hout is mid.hin is mid.hout is b.hin is None):
+                    # Retain the outgoing A and give it the incoming A's handle.
+                    b.hin = a.hin
+                    c[:] = [v for v in c if v is not mid and v is not a]
+                    count += 1
+                    break
+        return count
+
     def node_count(self) -> int:
         return sum(len(c) for c in self.contours)
 

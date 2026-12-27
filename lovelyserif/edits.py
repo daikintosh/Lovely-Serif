@@ -147,6 +147,34 @@ def taper_tip(g: Glyph, tip: Point, extend: float, direction: Optional[Point] = 
     return True
 
 
+def brush_exit(g: Glyph, a: Point, b: Point, extend: float, lift: float = 0.0,
+               thin: float = 0.0, radius: float = 85.0) -> bool:
+    """Let a blunt stroke end run out like a brush leaving the paper.
+
+    ``a`` and ``b`` are the two corner nodes of the stroke end, in contour order.
+    The end moves ``extend`` units along the stroke's own direction (the mean of
+    the two edge tangents) plus ``lift`` units upward, fading out over ``radius``;
+    ``thin`` units are then taken off its thickness.  Returns False, leaving the
+    glyph untouched, unless both corners are found within 3 units and adjacent, so
+    a mis-aimed edit can never pass for an applied one."""
+    ha = nearest_node(g, a, 3.0); hb = nearest_node(g, b, 3.0)
+    if ha is None or hb is None or ha[0] != hb[0]:
+        return False
+    c = g.contours[ha[0]]
+    if (ha[1] + 1) % len(c) != hb[1]:
+        return False
+    na, nb = c[ha[1]], c[hb[1]]
+    if na.hin is None or nb.hout is None:
+        return False
+    d = norm(add(norm(sub(na.pt, na.hin)), norm(sub(nb.pt, nb.hout))))
+    nudge_region(g, lerp(na.pt, nb.pt, 0.5), radius, d[0] * extend, d[1] * extend + lift, falloff=1.3)
+    if thin:
+        across = mul(norm(sub(nb.pt, na.pt)), thin / 2.0)
+        na.x, na.y = add(na.pt, across)
+        nb.x, nb.y = sub(nb.pt, across)
+    return True
+
+
 # ---------------------------------------------------------------------------
 # Per-glyph parameter overrides for the corner-softening pass
 # ---------------------------------------------------------------------------
@@ -243,22 +271,52 @@ def edit_ha(g: Glyph) -> Glyph:
 @register("uni304B")  # か
 def edit_ka(g: Glyph) -> Glyph:
     g = g.copy()
-    b = g.bounds()
-    # the right-hand dot: nudge it a little outward for a lighter rhythm
-    if b:
-        nudge_region(g, center=(b[2] - 40, 560), radius=70, dx=4, dy=3, falloff=1.3)
-    g.notes.append("edit: dot+4/+3")
+    # the dot is the final stroke: its flick back to the left runs out longer and finer.
+    # Its right side stays put, so the sidebearing is unchanged.
+    if brush_exit(g, a=(709, 259), b=(715, 235), extend=9, thin=3, radius=80):
+        g.notes.append("edit: dot exit 9, thin 3")
     return g
 
 
 @register("uni3059")  # す
 def edit_su(g: Glyph) -> Glyph:
     g = g.copy()
-    b = g.bounds()
-    if b:
-        # the tail at the bottom: lengthen to the left
-        nudge_region(g, center=(b[0] + 120, b[1] + 10), radius=80, dx=-8, dy=-4, falloff=1.3)
-    g.notes.append("edit: tail-8/-4")
+    # the tail was the bluntest exit of the six (28 units): lengthen it and bring it in line with り
+    if brush_exit(g, a=(299, -40), b=(312, -65), extend=11, thin=3):
+        g.notes.append("edit: tail 11, thin 3")
+    return g
+
+
+# ---------------------------------------------------------------------------
+# Vertical forms of the same six kana.  They are separate drawings (about 95 % of the
+# horizontal body), so each exit follows its own stroke direction.
+# ---------------------------------------------------------------------------
+
+VERT_EXITS = {
+    "uni3042.vert": dict(a=(432, -15), b=(436, -36), extend=11, lift=3),             # あ
+    "uni306E.vert": dict(a=(480, 11), b=(491, -9), extend=13),                       # の
+    "uni308A.vert": dict(a=(388, -46), b=(400, -68), extend=10),                     # り
+    "uni304B.vert": dict(a=(696, 259), b=(701, 235), extend=8.5, thin=3, radius=76),  # か
+    "uni3059.vert": dict(a=(307, -34), b=(320, -58), extend=10.5, thin=3),           # す
+}
+
+
+@register(*VERT_EXITS)
+def edit_vert_exit(g: Glyph) -> Glyph:
+    g = g.copy()
+    p = VERT_EXITS[g.name]
+    if brush_exit(g, **p):
+        g.notes.append(f"edit: vert exit {p['extend']:g}")
+    return g
+
+
+@register("uni306F.vert")  # は (vertical)
+def edit_ha_vert(g: Glyph) -> Glyph:
+    g = g.copy()
+    # same lifted hook as the horizontal form, but mostly upward: the right margin of the
+    # vertical form is kept for the column
+    if nudge_region(g, center=(895, 50), radius=66, dx=4, dy=5, falloff=1.3):
+        g.notes.append("edit: vert hook+4/+5")
     return g
 
 
@@ -292,23 +350,34 @@ def _find_exit_serif(g: Glyph):
     return best[0], best[1]
 
 
-def exit_sweep(g: Glyph, lift: float = 9.0, extend: float = 10.0) -> bool:
+def exit_sweep(g: Glyph, lift: float = 9.0, extend: float = 6.0) -> bool:
+    """Turn the right half of the foot serif into a soft upward flick.
+
+    ``extend`` equals the 6 units the design pass adds to the advance width of a swept
+    letter, so the right sidebearing stays that of the Nanum original."""
     hit = _find_exit_serif(g)
     if hit is None:
         return False
     ci, i = hit
     c = g.contours[ci]; n = len(c)
     br = c[i]; tr = c[(i + 1) % n]; brk = c[(i + 2) % n]
+    top = tr.y                      # height of the flat top edge before the lift
     # extend the foot to the right, lifting its outer corner into a soft flick
     br.x += extend * 0.6
+    if br.hin is not None:
+        br.hin = (br.hin[0] + extend * 0.6, br.hin[1])
     tr.x += extend; tr.y += lift
-    # top edge: bracket → TR becomes a shallow curve that dips, then rises
-    span = tr.x - brk.x
-    brk.hout = (brk.x + span * 0.45, brk.y - (brk.y - tr.y) * 0.95)
-    tr.hin = (tr.x - span * 0.25, tr.y - lift * 0.85)
-    # right edge: a slightly convex curve instead of a vertical cut
-    tr.hout = (tr.x + 2.0, tr.y - (tr.y - br.y) * 0.45)
-    br.hin = (br.x + 2.5, br.y + (tr.y - br.y) * 0.35)
+    # The contour runs br → tr → bracket: the right edge owns br.hout / tr.hin and the
+    # top edge owns tr.hout / brk.hin.
+    h = tr.y - br.y
+    br.hout = (br.x + 2.5, br.y + h * 0.35)     # right edge: slightly convex, not a vertical cut
+    tr.hin = (tr.x + 2.0, tr.y - h * 0.45)
+    # top edge: from the raised corner it dips to the old edge height, then climbs into the
+    # bracket along the bracket's own tangent
+    tr.hout = (tr.x - (tr.x - brk.x) * 0.25, tr.y - lift * 0.85)
+    if brk.hin is not None and brk.hin[1] < brk.y - 0.5:
+        t = (brk.y - top) / (brk.y - brk.hin[1])
+        brk.hin = lerp(brk.pt, brk.hin, min(t, 2.0))
     for nd in (br, tr, brk):
         nd.tag = "edit"
     return True
@@ -318,6 +387,46 @@ def exit_sweep(g: Glyph, lift: float = 9.0, extend: float = 10.0) -> bool:
           "uniFF55", "uniFF41", "uniFF44", "uniFF49", "uniFF4C", "uniFF52", "uniFF4B", "uniFF50", "uniFF51")
 def edit_exit_sweep(g: Glyph) -> Glyph:
     g = g.copy()
+    if exit_sweep(g):
+        g.notes.append("edit: exit sweep")
+    return g
+
+
+# ---------------------------------------------------------------------------
+# Latin ligatures.  lovelyserif/ligatures.py rebuilds them from the Nanum f, i and l; the
+# edits below only touch those rebuilt outlines, never Noto's heavier originals.
+# ---------------------------------------------------------------------------
+
+def tuck_hook(g: Glyph, ball: Point, dx: float, neck: float = 75.0) -> bool:
+    """Shorten the arch of an f: the ball terminal (right-most node at ``ball``) moves by
+    ``dx`` without changing shape, and the ``neck`` units to its left absorb the move."""
+    hit = nearest_node(g, ball, 3.0)
+    if hit is None:
+        return False
+    x1 = ball[0] - 50.0; x0 = x1 - neck; ymin = ball[1] - 45.0
+    def f(p: Point) -> Point:
+        if p[1] < ymin or p[0] <= x0:
+            return p
+        t = min(1.0, (p[0] - x0) / neck)
+        return (p[0] + dx * t * t * (3 - 2 * t), p[1])
+    for n in g.contours[hit[0]]:
+        n.x, n.y = f(n.pt)
+        n.hin = f(n.hin) if n.hin is not None else None
+        n.hout = f(n.hout) if n.hout is not None else None
+    return True
+
+
+@register("uniFB01", "uniFB02", "uniFB03", "uniFB04")  # ﬁ ﬂ ﬃ ﬄ
+def edit_ligature(g: Glyph) -> Glyph:
+    if g.source != "nanum":
+        return g
+    g = g.copy()
+    if g.name in ("uniFB02", "uniFB04"):
+        # the ball of the f almost touches the flag of the l: open a clear gap
+        ball = max((n for c in g.contours for n in c if 750 < n.y < 775 and n.hin and n.hout
+                    and abs(n.hin[0] - n.x) < 0.5 and abs(n.hout[0] - n.x) < 0.5), key=lambda n: n.x, default=None)
+        if ball is not None and tuck_hook(g, ball.pt, dx=-14):
+            g.notes.append("edit: f hook-14 before l")
     if exit_sweep(g):
         g.notes.append("edit: exit sweep")
     return g

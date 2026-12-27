@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+from html import escape
+from pathlib import Path
 import json
 import os
 from collections import Counter
@@ -13,6 +15,7 @@ from .render import compare_svg
 FEATURED = ["uni6C38", "uni7F8E", "uni6587", "uni5B57", "uni611B", "uni56FD",
             "uni3042", "uni306E", "uni308A", "uni306F", "uni304B", "uni3059",
             "uni30A2", "uni30CE", "uni30EA",
+            "uniFB01", "uniFB02", "uniFB03", "uniFB04", "uni304B.vert", "uni3059.vert",
             "m", "n", "a", "e", "g", "B", "R", "k", "y", "ampersand", "two"]
 
 
@@ -30,7 +33,7 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
             modified="yes" if s.get("modified") else "no", hand_edit="yes" if s.get("hand_edit") else "no",
             filters="; ".join(s.get("notes", [])), nodes_before=s.get("nodes_before", ""), nodes_after=s.get("nodes_after", "")))
     with open(os.path.join(report_dir, "glyph_status.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
         w.writeheader(); w.writerows(rows)
     by_cat = Counter(r["category"] for r in rows)
     mod_cat = Counter(r["category"] for r in rows if r["modified"] == "yes")
@@ -39,7 +42,6 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
     # --- coverage -------------------------------------------------------------
     cmap = m.cmap
     jis208 = COV.jis_x0208_kanji(); jis213 = COV.jis_kanji()
-    kana = [cp for cp in range(0x3041, 0x30FF) if cp in COV.jis_nonkanji() or cp in COV.symbol_set()]
     cov_lines = [
         "# Coverage", "",
         f"| set | present | total |", "|---|---|---|",
@@ -48,7 +50,7 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
         f"| Hiragana (U+3041–3096, 3099–309F) | {sum(1 for c in list(range(0x3041,0x3097))+list(range(0x3099,0x30A0)) if c in cmap)} | 93 (ゑ excluded on purpose) |",
         f"| Katakana (U+30A0–30FF) | {sum(1 for c in range(0x30A0,0x3100) if c in cmap)} | 96 (ヱ ヹ excluded on purpose) |",
         f"| JIS X 0208 kanji (levels 1+2) | {sum(1 for c in jis208 if c in cmap)} | {len(jis208)} |",
-        f"| JIS X 0213 plane-1 kanji (incl. all Jōyō + Jinmeiyō) | {sum(1 for c in jis213 if c in cmap)} | {len(jis213)} |",
+        f"| JIS X 0213 plane-1 kanji | {sum(1 for c in jis213 if c in cmap)} | {len(jis213)} |",
         f"| Fullwidth forms (U+FF01–FF5E) | {sum(1 for c in range(0xFF01,0xFF5F) if c in cmap)} | 94 |",
         f"| Halfwidth katakana (U+FF61–FF9F) | {sum(1 for c in range(0xFF61,0xFFA0) if c in cmap)} | 63 |",
         f"| CJK symbols & punctuation (U+3000–303F) | {sum(1 for c in range(0x3000,0x3040) if c in cmap)} | 64 |",
@@ -57,11 +59,11 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
     from .config import EXCLUDE_CODEPOINTS
     cov_lines.append("\nDeliberately excluded (fall back to the next font): " + " ".join(f"{chr(c)} U+{c:04X}" for c in sorted(EXCLUDE_CODEPOINTS))
                      + " — present: " + (" ".join(chr(c) for c in EXCLUDE_CODEPOINTS if c in cmap) or "none"))
-    joyo_path = os.path.join(os.path.dirname(report_dir), "data", "joyo.txt")
-    if os.path.exists(joyo_path):
-        joyo = [ch for ch in open(joyo_path, encoding="utf-8").read().strip()]
+    for filename, label in (("joyo", "Jōyō"), ("jinmeiyo", "Jinmeiyō")):
+        data = Path(__file__).resolve().parents[1] / "data" / (filename + ".txt")
+        joyo = data.read_text(encoding="utf-8").strip()
         missing = [ch for ch in joyo if ord(ch) not in cmap]
-        cov_lines.append(f"\nJōyō kanji list ({len(joyo)}): {len(joyo)-len(missing)} present, missing: {''.join(missing) or 'none'}")
+        cov_lines.append(f"\n{label} kanji list ({len(joyo)}): {len(joyo)-len(missing)} present, missing: {''.join(missing) or 'none'}")
     open(os.path.join(report_dir, "coverage.md"), "w", encoding="utf-8").write("\n".join(cov_lines) + "\n")
     # --- summary ---------------------------------------------------------------
     lines = ["# Glyph status summary", "",
@@ -87,5 +89,6 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
         b = m.originals[name]; a = m.glyphs[name]
         svg = compare_svg(b, a, size=300, title=f"{name} {''.join(chr(c) for c in a.unicodes)} · {' '.join(a.notes)}")
         open(os.path.join(cmp_dir, f"{name}.svg"), "w", encoding="utf-8").write(svg)
-        index.append(f"<figure><img src='compare/{name}.svg'><figcaption>{name} {''.join(chr(c) for c in a.unicodes)} — {' · '.join(a.notes)}</figcaption></figure>")
+        title = escape(f"{name} {''.join(chr(c) for c in a.unicodes)} — {' · '.join(a.notes)}")
+        index.append(f"<figure><img src='compare/{name}.svg' alt='{name}'><figcaption>{title}</figcaption></figure>")
     open(os.path.join(report_dir, "compare.html"), "w", encoding="utf-8").write("\n".join(index))

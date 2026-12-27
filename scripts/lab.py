@@ -23,7 +23,7 @@ def main():
         params = getattr(C, obj)
         setattr(C, obj, dataclasses.replace(params, **{fld: type(getattr(params, fld))(val)}))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    cps = {ord(ch) for ch in a.text} | set(range(0x20, 0x7F)) | {0x3001, 0x3002, 0x300C, 0x300D, 0x30FC}
+    cps = {ord(ch) for ch in a.text} | set(range(0x20, 0x7F)) | set(range(0xFB00, 0xFB05)) | {0x3001, 0x3002, 0x300C, 0x300D, 0x30FC}
     noto = B.subset_noto(os.path.join(a.upstream, "NotoSerifJP-Regular.otf"), cps)
     nanum = TTFont(os.path.join(a.upstream, "NanumMyeongjo-Regular.ttf"))
     ng = B.extract_nanum(nanum, COV.latin_set())

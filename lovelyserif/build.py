@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import io
 import json
+from pathlib import Path
 import os
 import re
 import sys
 import time
+import tempfile
+import zipfile
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -530,6 +533,9 @@ def assemble(noto: TTFont, nanum: TTFont, nanum_glyphs: Dict[int, Glyph]) -> Mas
     for (a, b), v in pairs.items():
         if a in m.glyphs and b in m.glyphs and m.glyphs[a].source == "nanum" and m.glyphs[b].source == "nanum":
             m.kerning[(a, b)] = v
+    from .ligatures import compose_ligatures, LIGATURES
+    if compose_ligatures(m) != len(LIGATURES):
+        raise ValueError("Expected all five Latin ligatures in the assembled font")
     log(f"assembled {len(m.order)} glyphs; {replaced} Latin glyphs from Nanum, {synth} fullwidth synthesised, {composed} accented letters composed, {added} Nanum-only glyphs added, "
         f"{len(m.kerning)} kern pairs, {len(m.uvs)} UVS selectors")
     return m
@@ -568,6 +574,7 @@ def _shape(g: Glyph, cat: str, name: str, mult: float) -> Glyph:
 
 def design_pass(m: Master) -> Dict[str, dict]:
     from .qa import self_intersecting
+    PARAM_SCALE.clear()
     status: Dict[str, dict] = {}
     retried = []
     for name in list(m.glyphs):
@@ -576,6 +583,16 @@ def design_pass(m: Master) -> Dict[str, dict]:
         before = g.copy()
         m.originals[name] = before
         edited = False
+        if name in ("uni3204", "uni3264"):
+            # The upstream symbol closes through a zero-area line drawn twice.
+            from .qa import _path, raster
+            import pathops
+            g = g.copy()
+            if (g.trim_backtracks() != 1 or
+                    abs(pathops.op(_path(before), _path(g), pathops.PathOp.XOR).area) > 1e-5 or
+                    (raster(before, 512) != raster(g, 512)).any()):
+                raise ValueError(f"Unexpected symbol structure in {name}")
+            g.notes.append("removed zero-area backtrack")
         if name in EDITS:
             for fn in EDITS[name]:
                 g = fn(g)
@@ -586,7 +603,7 @@ def design_pass(m: Master) -> Dict[str, dict]:
                 g.width += 6  # the foot grew to the right; give it room
         if not g.contours or cat in ("box", "symbol", "other"):
             m.glyphs[name] = g
-            status[name] = dict(category=cat, source=g.source, modified=bool(edited), notes=list(g.notes),
+            status[name] = dict(category=cat, source=g.source, modified=bool(edited or g.notes), notes=list(g.notes),
                                 nodes_before=before.node_count(), nodes_after=g.node_count())
             continue
         base_si = len(self_intersecting(g))
@@ -601,6 +618,8 @@ def design_pass(m: Master) -> Dict[str, dict]:
                     out.notes.append(f"fallback(radius x{mult})")
                     retried.append(name)
                 break
+        if out is None:
+            raise ValueError(f"Could not produce a clean outline for {name}")
         g = out
         m.glyphs[name] = g
         status[name] = dict(category=cat, source=g.source, modified=bool(g.notes), notes=list(g.notes),
@@ -627,8 +646,8 @@ def _name_strings() -> dict:
         manufacturer="The Lovely Serif Project",
         designer="The Lovely Serif Project (Latin after Nanum Myeongjo by FONTRIX; Japanese after Noto Serif JP / Source Han Serif by Ryoko Nishizuka)",
         description=C.DESCRIPTION,
-        vendorURL="https://github.com/daikihirayamamac-netizen/lovely-serif",
-        designerURL="https://github.com/daikihirayamamac-netizen/lovely-serif",
+        vendorURL=C.PROJECT_URL,
+        designerURL=C.PROJECT_URL,
         licenseDescription=C.LICENSE_TEXT,
         licenseInfoURL=C.LICENSE_URL,
         typographicFamily={"en": C.FAMILY, "ja": C.FAMILY_JA},
@@ -642,10 +661,10 @@ def _layout_xml(skeleton: TTFont, rename: Dict[str, str], tmpdir: str) -> str:
     tables = [t for t in ("GDEF", "GSUB", "GPOS", "BASE") if t in skeleton]
     path = os.path.join(tmpdir, "layout.ttx")
     skeleton.saveXML(path, tables=tables)
-    text = open(path, encoding="utf-8").read()
+    text = Path(path).read_text(encoding="utf-8")
     text = re.sub(r"\bcid\d{5}\b", lambda mo: rename.get(mo.group(0), mo.group(0)), text)
     out = os.path.join(tmpdir, "layout_renamed.ttx")
-    open(out, "w", encoding="utf-8").write(text)
+    Path(out).write_text(text, encoding="utf-8")
     return out
 
 
@@ -668,8 +687,7 @@ def _strip_feature(table, tag: str) -> None:
                 continue
             ls.FeatureIndex = [remap[i] for i in ls.FeatureIndex if i in remap]
             ls.FeatureCount = len(ls.FeatureIndex)
-            if ls.ReqFeatureIndex not in remap and ls.ReqFeatureIndex != 0xFFFF:
-                ls.ReqFeatureIndex = 0xFFFF
+            ls.ReqFeatureIndex = remap.get(ls.ReqFeatureIndex, 0xFFFF)
 
 
 def _sort_features(table) -> None:
@@ -740,8 +758,10 @@ def _common_tables(fb: FontBuilder, m: Master, is_ttf: bool, tmpdir: str) -> Non
         ySuperscriptXSize=650, ySuperscriptYSize=600, ySuperscriptYOffset=350,
     )
     font["OS/2"].recalcUnicodeRanges(font)
-    fb.setupPost(keepGlyphNames=not is_ttf, underlinePosition=C.METRICS["underlinePosition"], underlineThickness=C.METRICS["underlineThickness"])
+    fb.setupPost(keepGlyphNames=True, underlinePosition=C.METRICS["underlinePosition"], underlineThickness=C.METRICS["underlineThickness"])
     head = font["head"]
+    font.recalcTimestamp = False
+    head.created = head.modified = C.BUILD_EPOCH + 2082844800
     head.fontRevision = C.VERSION_FIXED
     head.flags = 0x000B
     head.lowestRecPPEM = 6
@@ -769,6 +789,41 @@ def _common_tables(fb: FontBuilder, m: Master, is_ttf: bool, tmpdir: str) -> Non
         _sort_features(font["GPOS"].table)
     if "GSUB" in font:
         _sort_features(font["GSUB"].table)
+    from fontTools.ttLib.tables import otTables as ot
+    if "GDEF" not in font:
+        font["GDEF"] = newTable("GDEF")
+        gdef = font["GDEF"].table = ot.GDEF()
+        gdef.Version = 0x00010000
+        gdef.GlyphClassDef = gdef.LigCaretList = None
+        gdef.AttachList = gdef.MarkAttachClassDef = None
+    gdef = font["GDEF"].table
+    if gdef.GlyphClassDef is None:
+        gdef.GlyphClassDef = ot.ClassDef()
+        gdef.GlyphClassDef.classDefs = {}
+    if m.cmap:
+        from fontTools.otlLib.builder import buildLigCaretList
+        classes = gdef.GlyphClassDef.classDefs
+        from unicodedata import category
+        for cp, name in m.cmap.items():
+            if category(chr(cp)) == "Mn" and m.glyphs[name].width == 0:
+                classes[name] = 3
+        # Position text cursors at cumulative component widths, scaled to the
+        # actual ligature advance. Do not split a base from its combining mark.
+        coords = {}
+        from .ligatures import LIGATURES
+        components = {m.cmap[cp]: list(chars) for cp, chars in LIGATURES.items()}
+        for name in ("emdash_emdash", "emdash_emdash_emdash", "uni2015_uni2015",
+                     "uni2015_uni2015_uni2015"):
+            if name in m.glyphs:
+                components[name] = name.split("_")
+        for name, letters in components.items():
+            parts = [m.glyphs[c].width for c in letters]
+            if min(parts) > 0:
+                width = m.glyphs[name].width
+                coords[name] = [round(width * sum(parts[:n]) / sum(parts)) for n in range(1, len(parts))]
+                classes[name] = 2
+        if coords:
+            gdef.LigCaretList = buildLigCaretList(coords, {}, font.getReverseGlyphMap())
     if is_ttf:
         gasp = newTable("gasp"); gasp.version = 1; gasp.gaspRange = {0xFFFF: 0x000F}
         font["gasp"] = gasp
@@ -800,7 +855,7 @@ def compile_otf(m: Master, tmpdir: str) -> TTFont:
         lsb = int(round(bp.bounds[0])) if bp.bounds else 0
         metrics[name] = (int(round(g.width)), lsb)
     fb.setupCFF(C.PS_NAME, {"FullName": f"{C.FAMILY} {C.STYLE}", "FamilyName": C.FAMILY, "Weight": C.STYLE,
-                            "version": f"{C.VERSION_FIXED:.3f}", "Notice": C.COPYRIGHT[:200], "ItalicAngle": 0,
+                            "version": f"{C.VERSION_FIXED:.3f}", "Notice": C.COPYRIGHT, "ItalicAngle": 0,
                             "UnderlinePosition": C.METRICS["underlinePosition"], "UnderlineThickness": C.METRICS["underlineThickness"]},
                 charstrings, {})
     fb.setupHorizontalMetrics(metrics)
@@ -838,7 +893,7 @@ def export_ufo(m: Master, path: str) -> None:
     ufo = ufoLib2.Font()
     info = ufo.info
     info.familyName = C.FAMILY; info.styleName = C.STYLE
-    info.unitsPerEm = C.UPM; info.versionMajor = 0; info.versionMinor = 100
+    info.unitsPerEm = C.UPM; info.versionMajor = C.MAJOR; info.versionMinor = C.MINOR * 100 + C.PATCH
     info.ascender = C.METRICS["typoAscender"]; info.descender = C.METRICS["typoDescender"]
     info.xHeight = C.METRICS["xHeight"]; info.capHeight = C.METRICS["capHeight"]
     info.copyright = C.COPYRIGHT
@@ -873,7 +928,49 @@ def export_ufo(m: Master, path: str) -> None:
         ufo.kerning[(a, b)] = v
     ufo.features.text = ("# OpenType layout for Lovely Serif is transplanted from Noto Serif JP's binary GSUB/GPOS\n"
                          "# at build time (see lovelyserif/build.py: _layout_xml). Kerning pairs are in kerning.plist.\n")
-    ufo.save(path, overwrite=True)
+    if path.endswith(".ufo.zip"):
+        _write_master_zip(ufo, Path(path))
+    else:
+        ufo.save(path, overwrite=True)
+
+
+def _write_master_zip(ufo, output: Path) -> None:
+    """Write a single-layer UFO without leaving 10,000 loose files on disk."""
+    from fontTools.ufoLib import UFOWriter
+
+    if len(ufo.layers) != 1 or ufo.data or ufo.images:
+        raise ValueError("Use a package UFO for masters with extra layers or assets")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as staging:
+        root = Path(staging) / output.stem
+        archive = Path(staging) / output.name
+        with zipfile.ZipFile(archive, "w") as z:
+            def put(path):
+                entry = zipfile.ZipInfo(path.relative_to(staging).as_posix(),
+                                        time.gmtime(C.BUILD_EPOCH)[:6])
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                z.writestr(entry, path.read_bytes(), zipfile.ZIP_DEFLATED, compresslevel=9)
+
+            with UFOWriter(str(root), formatVersion=3) as writer:
+                writer.writeFeatures(ufo.features.text)
+                writer.writeGroups(ufo.groups)
+                writer.writeInfo(ufo.info)
+                writer.writeKerning(ufo.kerning)
+                writer.writeLib(ufo.lib)
+                glyphs = writer.getGlyphSet()
+                for name in ufo.lib["public.glyphOrder"]:
+                    glyph = ufo[name]
+                    glyphs.writeGlyph(name, glyph, glyph.drawPoints)
+                    glif = root / "glyphs" / glyphs.contents[name]
+                    put(glif)
+                    glif.unlink()
+                glyphs.writeContents()
+                writer.writeLayerContents()
+            for file in sorted(root.rglob("*")):
+                if file.is_file():
+                    put(file)
+        os.replace(archive, output)
 
 
 # ---------------------------------------------------------------------------
@@ -903,7 +1000,10 @@ def build(upstream: str, out_dir: str, ufo_path: Optional[str] = None, report_di
         ttf = compile_ttf(m, tmpdir)
         p = os.path.join(out_dir, f"{C.PS_NAME}.ttf"); ttf.save(p); log(f"wrote {p} ({os.path.getsize(p)//1024} KB)")
         if make_woff2:
-            w = TTFont(p); w.flavor = "woff2"
+            w = TTFont(p, recalcTimestamp=False)
+            # Keep names for desktop PDF workflows, omit the string table on the web.
+            w["post"].formatType = 3.0
+            w.flavor = "woff2"
             pw = os.path.join(out_dir, f"{C.PS_NAME}.woff2"); w.save(pw); log(f"wrote {pw} ({os.path.getsize(pw)//1024} KB)")
     if ufo_path:
         export_ufo(m, ufo_path); log(f"wrote UFO {ufo_path}")

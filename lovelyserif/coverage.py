@@ -50,6 +50,7 @@ SYMBOL_BLOCKS = [
     (0x31F0, 0x31FF),  # katakana phonetic extensions
     (0x3200, 0x32FF),  # enclosed CJK letters & months (㈱ ㊤ ㋐ …)
     (0x3300, 0x33FF),  # CJK compatibility (㍻ ㎝ ㎏ ㍿ …)
+    (0xFB00, 0xFB04),  # ff, fi, fl, ffi, ffl as encoded characters and GSUB targets
     (0xFE10, 0xFE1F),  # vertical forms
     (0xFE30, 0xFE4F),  # CJK compatibility forms
     (0xFF00, 0xFFEF),  # halfwidth & fullwidth forms
@@ -128,8 +129,3 @@ def target_set() -> Set[int]:
     from .config import EXCLUDE_CODEPOINTS
     s -= EXCLUDE_CODEPOINTS
     return s
-
-
-# A compact Jōyō check-list (2,136 characters) is useful for coverage reports.
-# It is generated at build time from the JIS tables + the official 2010 list
-# size, and verified against the font's cmap in reports/coverage.md.
