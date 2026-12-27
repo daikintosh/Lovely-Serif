@@ -35,6 +35,7 @@ jobs:
         run: |
           python -c 'from lovelyserif.sources import fetch; fetch("sources/upstream")'
           python scripts/verify.py
+          python -m unittest discover -s tests -p test_quality.py -v
           python scripts/build.py
           python scripts/check_master.py
           python scripts/make_webfonts.py
@@ -92,3 +93,27 @@ jobs:
           cmp app/LovelySerif-Regular.woff2 ../../fonts/LovelySerif-Regular.woff2
           cmp public/LICENSE ../../LICENSE
           find .next/static -type f -name '*.woff2' -exec sha256sum {} + | grep "$(sha256sum app/LovelySerif-Regular.woff2 | cut -d' ' -f1)"
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open both formats and check process-local family lookup in Core Text
+        run: |
+          sw_vers
+          clang -Wall -Wextra -Werror -fno-modules \
+            -framework CoreFoundation -framework CoreGraphics -framework CoreText \
+            scripts/dev/check_macos.c -o "$RUNNER_TEMP/check_macos"
+          "$RUNNER_TEMP/check_macos" --process fonts/LovelySerif-Regular.otf fonts/LovelySerif-Regular.ttf
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check outlines in Windows Presentation Foundation
+        shell: powershell
+        run: ./scripts/dev/check_windows.ps1

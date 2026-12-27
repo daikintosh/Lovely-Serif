@@ -74,7 +74,32 @@ static void raster(CTFontRef font, int size) {
     CGContextRelease(ctx); CGColorSpaceRelease(space); CFRelease(face);
 }
 
-static void verify(const char *file) {
+static void verify_lookup(CFURLRef url) {
+    // The scope is confined to this executable and never touches Font Book.
+    CFErrorRef error = NULL;
+    if (!CTFontManagerRegisterFontsForURL(url, kCTFontManagerScopeProcess, &error)) {
+        if (error) { CFShow(error); CFRelease(error); }
+        fprintf(stderr, "Process registration failed. Check for an existing copy.\n");
+        exit(1);
+    }
+    CTFontRef found = CTFontCreateWithName(CFSTR("Lovely Serif"), 16, NULL);
+    REQUIRE(found);
+    CFStringRef name = CTFontCopyPostScriptName(found);
+    REQUIRE(CFEqual(name, CFSTR("LovelySerif-Regular")));
+    CFURLRef source = CTFontCopyAttribute(found, kCTFontURLAttribute);
+    REQUIRE(source);
+    CFURLRef abs = CFURLCopyAbsoluteURL(url);
+    CFStringRef file = CFURLCopyFileSystemPath(abs, kCFURLPOSIXPathStyle);
+    CFStringRef used = CFURLCopyFileSystemPath(source, kCFURLPOSIXPathStyle);
+    REQUIRE(CFEqual(file, used));
+    REQUIRE(shape(found, "office", false, 1, NULL) == 4);
+    CFRelease(used); CFRelease(file); CFRelease(abs);
+    CFRelease(source); CFRelease(name); CFRelease(found);
+    REQUIRE(CTFontManagerUnregisterFontsForURL(url, kCTFontManagerScopeProcess, &error));
+    puts("PASS process-only registration, family lookup, exact file and removal");
+}
+
+static void verify(const char *file, bool lookup) {
     CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)file, strlen(file), false);
     REQUIRE(url);
     CFArrayRef descriptors = CTFontManagerCreateFontDescriptorsFromURL(url);
@@ -106,11 +131,14 @@ static void verify(const char *file) {
     printf("PASS %s | %ld glyphs | liga, vertical, mixed text, 12/15/16/48 px\n",
            file, (long)CTFontGetGlyphCount(font));
     CFRelease(name); CFRelease(font); CGFontRelease(cg); CGDataProviderRelease(data);
+    if (lookup) verify_lookup(url);
     CFRelease(descriptors); CFRelease(url);
 }
 
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
-    for (int i = 1; i < argc; ++i) verify(argv[i]);
+    bool lookup = strcmp(argv[1], "--process") == 0;
+    if (lookup && argc < 3) return 2;
+    for (int i = lookup ? 2 : 1; i < argc; ++i) verify(argv[i], lookup);
     return 0;
 }
