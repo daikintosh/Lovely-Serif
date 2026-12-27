@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>uniFF3D {&quot;xor&quot;: 0.165, &quot;area&quot;: 0.163}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M346.6796875 -74.21875H574.21875V811.5234375H346.6796875V775.390625H473.6328125C491.86197916666663 775.390625 503.09244791666663 772.94921875 507.32421875 768.06640625C511.5559844970703 763.18359375 513.671875 752.6041870117188 513.671875 736.328125V7.8125C513.671875 -9.765625 511.5559844970703 -21.484375 507.32421875 -27.34375C503.0924530029297 -33.203125 490.5598907470703 -36.1328125 469.7265625 -36.1328125H346.6796875Z" fill="#777" stroke="none"/>
@@ -32,5 +33,5 @@
 <circle cx="344.0" cy="-44.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="344.0" cy="-63.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">uniFF3D {"xor": 0.165, "area": 0.163}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">uniFF3D · overlay</text>
 </svg>

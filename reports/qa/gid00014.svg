@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>hyphen {&quot;xor&quot;: 0.382, &quot;area&quot;: 0.382}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M557.6171875 355.46875V402.34375H81.0546875V355.46875Z" fill="#777" stroke="none"/>
@@ -22,5 +23,5 @@
 <circle cx="81.0" cy="365.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="94.0" cy="352.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">hyphen {"xor": 0.382, "area": 0.382}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">hyphen · overlay</text>
 </svg>

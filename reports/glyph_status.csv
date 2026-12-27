@@ -73,12 +73,12 @@ e,U+0065,e,latin,nanum,yes,no,soften_corners(4); offset(+3),33,37
 f,U+0066,f,latin,nanum,yes,no,soften_corners(11); offset(+3),38,49
 g,U+0067,g,latin,nanum,yes,no,soften_corners(7); offset(+3),71,76
 h,U+0068,h,latin,nanum,yes,no,soften_corners(14); offset(+3),59,72
-i,U+0069,i,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(10); offset(+3),34,44
+i,U+0069,i,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(8); offset(+3),34,42
 j,U+006A,j,latin,nanum,yes,no,soften_corners(6); offset(+3),27,33
-k,U+006B,k,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(20); offset(+3),51,71
-l,U+006C,l,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(9); offset(+3),22,32
-m,U+006D,m,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(21); offset(+3),70,91
-n,U+006E,n,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(16); offset(+3),52,67
+k,U+006B,k,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(19); offset(+3),51,69
+l,U+006C,l,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(8); offset(+3),22,30
+m,U+006D,m,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(20); offset(+3),70,89
+n,U+006E,n,latin,nanum,yes,yes,edit: exit sweep; hand_edit; soften_corners(14); offset(+3),52,65
 o,U+006F,o,latin,nanum,yes,no,offset(+3),32,32
 p,U+0070,p,latin,nanum,yes,no,soften_corners(12); offset(+3),55,64
 q,U+0071,q,latin,nanum,yes,no,soften_corners(9); offset(+3),43,51
@@ -963,7 +963,7 @@ uni3047,U+3047,ぇ,kana,noto,yes,no,smooth_joins(12); soften_corners(8),39,47
 uni3048,U+3048,え,kana,noto,yes,no,smooth_joins(14); soften_corners(8),39,47
 uni3049,U+3049,ぉ,kana,noto,yes,no,smooth_joins(12); soften_corners(20),54,74
 uni304A,U+304A,お,kana,noto,yes,no,smooth_joins(13); soften_corners(20),54,74
-uni304B,U+304B,か,kana,noto,yes,yes,edit: dot+4/+3; hand_edit; smooth_joins(14); soften_corners(14),45,59
+uni304B,U+304B,か,kana,noto,yes,yes,"edit: dot exit 9, thin 2.5; hand_edit; smooth_joins(14); soften_corners(14)",45,59
 uni304C,U+304C,が,kana,noto,yes,no,smooth_joins(20); soften_corners(18),57,75
 uni304D,U+304D,き,kana,noto,yes,no,smooth_joins(11); soften_corners(14),42,56
 uni304E,U+304E,ぎ,kana,noto,yes,no,smooth_joins(13); soften_corners(18),54,72
@@ -977,7 +977,7 @@ uni3055,U+3055,さ,kana,noto,yes,no,smooth_joins(8); soften_corners(8),30,38
 uni3056,U+3056,ざ,kana,noto,yes,no,smooth_joins(13); soften_corners(12),42,54
 uni3057,U+3057,し,kana,noto,yes,no,smooth_joins(3); soften_corners(4),13,17
 uni3058,U+3058,じ,kana,noto,yes,no,smooth_joins(6); soften_corners(8),25,33
-uni3059,U+3059,す,kana,noto,yes,yes,edit: tail-8/-4; hand_edit; smooth_joins(5); soften_corners(13),32,45
+uni3059,U+3059,す,kana,noto,yes,yes,"edit: tail 11.25, thin 3; hand_edit; smooth_joins(5); soften_corners(13)",32,45
 uni305A,U+305A,ず,kana,noto,yes,no,smooth_joins(7); soften_corners(17),44,61
 uni305B,U+305B,せ,kana,noto,yes,no,smooth_joins(14); soften_corners(16),45,61
 uni305C,U+305C,ぜ,kana,noto,yes,no,smooth_joins(18); soften_corners(20),57,77
@@ -1226,7 +1226,7 @@ uni3200,U+3200,㈀,symbol,noto,no,no,,29,29
 uni3201,U+3201,㈁,symbol,noto,no,no,,29,29
 uni3202,U+3202,㈂,symbol,noto,no,no,,36,36
 uni3203,U+3203,㈃,symbol,noto,no,no,,48,48
-uni3204,U+3204,㈄,symbol,noto,no,no,,38,38
+uni3204,U+3204,㈄,symbol,noto,yes,no,removed zero-area backtrack,38,36
 uni3205,U+3205,㈅,symbol,noto,no,no,,41,41
 uni3206,U+3206,㈆,symbol,noto,no,no,,31,31
 uni3207,U+3207,㈇,symbol,noto,no,no,,20,20
@@ -1321,7 +1321,7 @@ uni3260,U+3260,㉠,symbol,noto,no,no,,25,25
 uni3261,U+3261,㉡,symbol,noto,no,no,,25,25
 uni3262,U+3262,㉢,symbol,noto,no,no,,32,32
 uni3263,U+3263,㉣,symbol,noto,no,no,,44,44
-uni3264,U+3264,㉤,symbol,noto,no,no,,34,34
+uni3264,U+3264,㉤,symbol,noto,yes,no,removed zero-area backtrack,34,32
 uni3265,U+3265,㉥,symbol,noto,no,no,,37,37
 uni3266,U+3266,㉦,symbol,noto,no,no,,27,27
 uni3267,U+3267,㉧,symbol,noto,no,no,,16,16
@@ -9380,11 +9380,11 @@ uniFA67,U+FA67,逸,kanji,noto,yes,no,soften_corners(66),81,147
 uniFA68,U+FA68,難,kanji,noto,yes,no,soften_corners(117),136,253
 uniFA69,U+FA69,響,kanji,noto,yes,no,soften_corners(114),136,249
 uniFA6A,U+FA6A,頻,kanji,noto,yes,no,soften_corners(75),87,162
-f_f,,,other,noto,no,no,,44,44
-f_i,,,other,noto,no,no,,36,36
-f_l,,,other,noto,no,no,,36,36
-f_f_i,,,other,noto,no,no,,56,56
-f_f_l,,,other,noto,no,no,,56,56
+uniFB00,U+FB00,ﬀ,latin,nanum,yes,no,composed: nanum f+f; soften_corners(22); offset(+3),76,98
+uniFB01,U+FB01,ﬁ,latin,nanum,yes,yes,composed: nanum f+i; edit: exit sweep; hand_edit; soften_corners(19); offset(+3),72,91
+uniFB02,U+FB02,ﬂ,latin,nanum,yes,yes,composed: nanum f+l; edit: f hook-14 before l; edit: exit sweep; hand_edit; soften_corners(19); offset(+3),60,79
+uniFB03,U+FB03,ﬃ,latin,nanum,yes,yes,composed: nanum f+f+i; edit: exit sweep; hand_edit; soften_corners(30); offset(+3),110,140
+uniFB04,U+FB04,ﬄ,latin,nanum,yes,yes,composed: nanum f+f+l; edit: f hook-14 before l; edit: exit sweep; hand_edit; soften_corners(30); offset(+3),98,128
 uniFE10,U+FE10,︐,punct,noto,yes,no,soften_corners(3),6,9
 uniFE11,U+FE11,︑,punct,noto,yes,no,soften_corners(2),6,8
 uniFE12,U+FE12,︒,punct,noto,no,no,,8,8
@@ -9499,12 +9499,12 @@ uniFF45,U+FF45,ｅ,latin-fw,synth,yes,no,soften_corners(4); offset(+3),33,37
 uniFF46,U+FF46,ｆ,latin-fw,synth,yes,no,soften_corners(11); offset(+3),38,49
 uniFF47,U+FF47,ｇ,latin-fw,synth,yes,no,soften_corners(7); offset(+3),71,76
 uniFF48,U+FF48,ｈ,latin-fw,synth,yes,no,soften_corners(14); offset(+3),59,72
-uniFF49,U+FF49,ｉ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(10); offset(+3),34,44
+uniFF49,U+FF49,ｉ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(8); offset(+3),34,42
 uniFF4A,U+FF4A,ｊ,latin-fw,synth,yes,no,soften_corners(6); offset(+3),27,33
-uniFF4B,U+FF4B,ｋ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(20); offset(+3),51,71
-uniFF4C,U+FF4C,ｌ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(9); offset(+3),22,32
-uniFF4D,U+FF4D,ｍ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(21); offset(+3),70,91
-uniFF4E,U+FF4E,ｎ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(16); offset(+3),52,67
+uniFF4B,U+FF4B,ｋ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(19); offset(+3),51,69
+uniFF4C,U+FF4C,ｌ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(8); offset(+3),22,30
+uniFF4D,U+FF4D,ｍ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(20); offset(+3),70,89
+uniFF4E,U+FF4E,ｎ,latin-fw,synth,yes,yes,edit: exit sweep; hand_edit; soften_corners(14); offset(+3),52,65
 uniFF4F,U+FF4F,ｏ,latin-fw,synth,yes,no,offset(+3),32,32
 uniFF50,U+FF50,ｐ,latin-fw,synth,yes,no,soften_corners(12); offset(+3),55,64
 uniFF51,U+FF51,ｑ,latin-fw,synth,yes,no,soften_corners(9); offset(+3),43,51
@@ -10034,7 +10034,7 @@ uni301C.vert,,,punct,noto,yes,no,soften_corners(4),10,14
 uni302E.vert,,,punct,noto,no,no,,4,4
 uni302F.vert,,,punct,noto,no,no,,8,8
 uni3041.vert,,,kana,noto,yes,no,smooth_joins(5); soften_corners(24),45,69
-uni3042.vert,,,kana,noto,yes,no,smooth_joins(6); soften_corners(24),45,69
+uni3042.vert,,,kana,noto,yes,yes,edit: vert exit 11; hand_edit; smooth_joins(6); soften_corners(24),45,69
 uni3043.vert,,,kana,noto,yes,no,smooth_joins(7); soften_corners(6),21,27
 uni3044.vert,,,kana,noto,yes,no,smooth_joins(7); soften_corners(6),21,27
 uni3045.vert,,,kana,noto,yes,no,smooth_joins(4); soften_corners(9),22,31
@@ -10043,7 +10043,7 @@ uni3047.vert,,,kana,noto,yes,no,smooth_joins(14); soften_corners(8),39,47
 uni3048.vert,,,kana,noto,yes,no,smooth_joins(11); soften_corners(8),39,47
 uni3049.vert,,,kana,noto,yes,no,smooth_joins(18); soften_corners(20),54,74
 uni304A.vert,,,kana,noto,yes,no,smooth_joins(13); soften_corners(20),54,74
-uni304B.vert,,,kana,noto,yes,no,smooth_joins(14); soften_corners(14),45,59
+uni304B.vert,,,kana,noto,yes,yes,edit: vert exit 9; hand_edit; smooth_joins(14); soften_corners(14),45,59
 uni304C.vert,,,kana,noto,yes,no,smooth_joins(17); soften_corners(18),57,75
 uni304D.vert,,,kana,noto,yes,no,smooth_joins(11); soften_corners(14),42,56
 uni304E.vert,,,kana,noto,yes,no,smooth_joins(15); soften_corners(18),54,72
@@ -10057,7 +10057,7 @@ uni3055.vert,,,kana,noto,yes,no,smooth_joins(10); soften_corners(8),30,38
 uni3056.vert,,,kana,noto,yes,no,smooth_joins(13); soften_corners(12),42,54
 uni3057.vert,,,kana,noto,yes,no,smooth_joins(3); soften_corners(4),13,17
 uni3058.vert,,,kana,noto,yes,no,smooth_joins(7); soften_corners(8),25,33
-uni3059.vert,,,kana,noto,yes,no,smooth_joins(5); soften_corners(13),32,45
+uni3059.vert,,,kana,noto,yes,yes,edit: vert exit 11.5; hand_edit; smooth_joins(5); soften_corners(13),32,45
 uni305A.vert,,,kana,noto,yes,no,smooth_joins(9); soften_corners(17),44,61
 uni305B.vert,,,kana,noto,yes,no,smooth_joins(12); soften_corners(16),45,61
 uni305C.vert,,,kana,noto,yes,no,smooth_joins(18); soften_corners(20),57,77
@@ -10078,8 +10078,8 @@ uni306A.vert,,,kana,noto,yes,no,smooth_joins(17); soften_corners(14),49,63
 uni306B.vert,,,kana,noto,yes,no,smooth_joins(12); soften_corners(10),37,47
 uni306C.vert,,,kana,noto,yes,no,smooth_joins(14); soften_corners(20),51,71
 uni306D.vert,,,kana,noto,yes,no,smooth_joins(17); soften_corners(18),54,72
-uni306E.vert,,,kana,noto,yes,no,smooth_joins(4); soften_corners(4),18,22
-uni306F.vert,,,kana,noto,yes,no,smooth_joins(11); soften_corners(16),53,69
+uni306E.vert,,,kana,noto,yes,yes,edit: vert exit 13; hand_edit; smooth_joins(4); soften_corners(4),18,22
+uni306F.vert,,,kana,noto,yes,yes,edit: vert hook+4/+5; hand_edit; smooth_joins(13); soften_corners(16),53,69
 uni3070.vert,,,kana,noto,yes,no,smooth_joins(18); soften_corners(20),65,85
 uni3071.vert,,,kana,noto,yes,no,smooth_joins(12); soften_corners(16),61,77
 uni3072.vert,,,kana,noto,yes,no,smooth_joins(12); soften_corners(3),27,30
@@ -10106,7 +10106,7 @@ uni3086.vert,,,kana,noto,yes,no,smooth_joins(6); soften_corners(17),39,55
 uni3087.vert,,,kana,noto,yes,no,smooth_joins(11); soften_corners(8),33,41
 uni3088.vert,,,kana,noto,yes,no,smooth_joins(9); soften_corners(8),33,41
 uni3089.vert,,,kana,noto,yes,no,smooth_joins(14); soften_corners(4),29,33
-uni308A.vert,,,kana,noto,yes,no,smooth_joins(4); soften_corners(4),20,24
+uni308A.vert,,,kana,noto,yes,yes,edit: vert exit 10; hand_edit; smooth_joins(4); soften_corners(4),20,24
 uni308B.vert,,,kana,noto,yes,no,smooth_joins(14); soften_corners(4),30,34
 uni308C.vert,,,kana,noto,yes,no,smooth_joins(13); soften_corners(15),45,60
 uni308D.vert,,,kana,noto,yes,no,smooth_joins(9); soften_corners(4),24,28

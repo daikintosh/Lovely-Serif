@@ -2,282 +2,379 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{SCRIPT_HASH}}'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lovely Serif — ラブリーセリフ プレビュー</title>
-<meta name="description" content="Lovely Serif（ラブリーセリフ）— 日本語と英語のためのやわらかな明朝体。自由に文字を入力して確認できるプレビュー。">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP&display=swap" rel="stylesheet">
+<title>Lovely Serif · ラブリーセリフ</title>
+<meta name="description" content="日本語と英語のためのやわらかな明朝体。A Japanese and Latin serif. Try your own text, explore the outlines and download the fonts.">
+<link rel="icon" href="data:,">
 <style>
-@font-face{font-family:"Lovely Serif";src:url("{{FONT_URL}}") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-:root{--paper:#f5f2ec;--paper2:#ebe6dd;--ink:#2a2622;--ink2:#6b645c;--line:#d8d1c6;--accent:#8a6a4f;--card:#fbf9f5;--shadow:0 10px 40px rgba(60,40,20,.08)}
-:root:not([data-theme="light"]){color-scheme:light dark}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1b1917;--paper2:#232019;--ink:#efe9df;--ink2:#a79e92;--line:#3a352f;--accent:#d2b48c;--card:#242120;--shadow:0 10px 40px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--paper:#1b1917;--paper2:#232019;--ink:#efe9df;--ink2:#a79e92;--line:#3a352f;--accent:#d2b48c;--card:#242120;--shadow:0 10px 40px rgba(0,0,0,.4)}
+@font-face{font-family:'Lovely Serif';src:url('{{FONT_URL}}') format('woff2');font-display:swap;font-weight:400}
+@font-face{font-family:'Lovely Serif Std';src:url('{{STD_URL}}') format('woff2');font-display:swap;font-weight:400}
+:root{--paper:#f8f5ee;--card:#fffdf9;--ink:#26241f;--dim:#696257;--line:#cec8bb;--red:#ab3e29;--faint:#e9e4da;--serif:'Lovely Serif','Hiragino Mincho ProN','Yu Mincho',serif;--ui:system-ui,sans-serif;--mono:ui-monospace,monospace;--pad:clamp(18px,5.3vw,84px);color-scheme:light;-webkit-text-size-adjust:100%}
+:root[data-theme=dark]{--paper:#1b1a18;--ink:#f7f1e6;--dim:#b9b4a9;--card:#22211f;--line:#524f48;--red:#f18a71;--faint:#373531;color-scheme:dark}
+:root[lang=ja] .en,:root[lang=en] .ja,[hidden]{display:none!important}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Lovely Serif","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-feature-settings:"palt" 0;line-height:1.8}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-header{padding:56px 0 24px;border-bottom:1px solid var(--line)}
-.eyebrow{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:var(--ink2)}
-h1{font-weight:400;font-size:clamp(44px,9vw,112px);line-height:1.05;margin:.1em 0 0;letter-spacing:-.01em}
-h1 small{display:block;font-size:.22em;letter-spacing:.45em;color:var(--ink2);margin-top:.5em}
-.tag{font-size:clamp(28px,5.4vw,60px);line-height:1.3;margin:.5em 0 .3em}
-.lead{font-size:18px;color:var(--ink2);max-width:40em;margin:0}
-.lead.en{font-size:16px;letter-spacing:.02em}
-nav{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;display:flex;flex-wrap:wrap;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);z-index:5}
-nav a{color:var(--ink2);text-decoration:none}nav a:hover{color:var(--accent)}
-section{padding:48px 0;border-bottom:1px solid var(--line)}
-h2{font-weight:400;font-size:28px;margin:0 0 6px}
-h2 + .sub{color:var(--ink2);margin:0 0 22px;font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-/* tester */
-.tester{display:grid;grid-template-columns:1fr;gap:18px}
-.controls{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding:14px 16px}
-.controls label{display:flex;align-items:center;gap:8px;color:var(--ink2)}
-.controls input[type=range]{width:120px;accent-color:var(--accent)}
-.controls .val{min-width:4.5em;color:var(--ink);font-variant-numeric:tabular-nums}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:12px ui-sans-serif,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
-.chip:hover{border-color:var(--accent);color:var(--accent)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#sheet{min-height:260px;padding:28px 30px;outline:none;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font-size:40px;line-height:1.7;letter-spacing:0;border-radius:14px}
-#sheet.vert{writing-mode:vertical-rl;height:560px;min-height:0;overflow-x:auto;overflow-y:hidden}
-#sheet.cmp{font-family:"Noto Serif JP",serif}
-#sheet:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
-/* specimens */
-.grid2{display:grid;grid-template-columns:1fr;gap:22px}
-@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
-.grid2>*,.cmpgrid>*,.ab>*,.tester>*{min-width:0}
-.spec{padding:26px 28px}
-.spec p{margin:0 0 .9em}
-.big{font-size:34px;line-height:1.45;margin:0 0 .4em}
-.vbox{writing-mode:vertical-rl;height:420px;font-size:20px;line-height:2.1;padding:22px 26px;max-width:100%;overflow-x:auto;overflow-y:hidden}
-.vbox p{margin:0 0 0 1.2em}
-.en{letter-spacing:.005em}
-.sizes p{margin:.2em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chars{font-size:30px;line-height:1.75;letter-spacing:.06em;word-break:break-all;padding:20px 24px}
-.chars.small{font-size:22px}
-.wall{font-size:19px;line-height:1.8;letter-spacing:.08em;word-break:break-all;padding:20px 24px;color:var(--ink)}
-.weights{display:flex;flex-wrap:wrap;gap:24px;align-items:baseline;padding:18px 24px}
-.weights div{text-align:center}.weights .ei{font-size:72px;line-height:1}.weights .lab{font:12px ui-sans-serif,system-ui,sans-serif;color:var(--ink2);margin-top:6px}
-.weights .todo .ei{opacity:.28}
-.cmpgrid{display:grid;grid-template-columns:1fr;gap:18px}
-@media(min-width:820px){.cmpgrid{grid-template-columns:1fr 1fr}}
-figure{margin:0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-figure img{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
-figcaption{font:12px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--ink2);margin-top:8px}
-.ab{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:700px){.ab{grid-template-columns:1fr 1fr}}
-.ab > div{padding:18px 20px}
-.ab .lab{font:11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.2em;color:var(--ink2);margin-bottom:8px}
-.ab .t{font-size:30px;line-height:1.5}
-.noto{font-family:"Noto Serif JP",serif}
-table{border-collapse:collapse;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;width:100%}
-td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--ink2);font-weight:500;white-space:nowrap}
-pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;color:var(--ink)}
-.note{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--ink2)}
-footer{padding:36px 0 60px;color:var(--ink2);font-size:13px;font-family:ui-sans-serif,system-ui,sans-serif}
-ul.issues{margin:0;padding-left:1.2em;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.7}
-.btn{font:13px ui-sans-serif,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+html{scroll-padding-top:20px}
+body{color:var(--ink);background:var(--paper);margin:0;font:400 17px/1.85 var(--serif);font-synthesis:none;overflow-wrap:anywhere}
+body>header,main,footer{max-width:1500px;margin:auto;padding:0 var(--pad)}
+button,select,input{cursor:pointer;accent-color:var(--red)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+button,select{border:0;background:none;color:inherit;font:inherit;padding:0}
+button,a,select{touch-action:manipulation}
+a:hover,button:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+h1,h2,h3,p,figure{font-weight:400;margin:0}
+.ui,button,select,label,summary,nav,.action,footer{font:500 14px/1.6 var(--ui)}
+.meta,figcaption,code,output{font:400 12px/1.6 var(--mono);letter-spacing:.045em}
+.meta{display:flex;align-items:center;gap:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.115em}
+.meta i{height:1px;background:var(--red);width:32px}
+small,.fine{font:400 13px/1.7 var(--ui);color:var(--dim)}
+.row,header,nav,.wordmark,footer,.tools,.line,.choices,.samples{display:flex;align-items:center;gap:20px}
+header{height:88px}
+nav{margin-left:auto;gap:clamp(20px,3.2vw,54px)}
+nav a,.wordmark,.action,footer a{text-decoration:none}
+.wordmark{font-size:23px;letter-spacing:-.03em;gap:10px;white-space:nowrap}
+.mark{width:32px;fill:var(--red)}
+.tools{margin-left:20px;gap:12px}
+.tools button,nav a{min-height:42px;display:inline-grid;place-items:center}
+.tools button{min-width:40px;font-size:13px}
+#theme{border-left:1px solid var(--line);min-height:24px;padding-left:14px}
+.hero{border-top:1px solid var(--ink);display:grid;grid-template-columns:1.55fr 1fr;align-items:center;padding:clamp(48px,6.8vw,105px) 0 clamp(48px,5.6vw,84px);gap:5%}
+h1{font-size:clamp(50px,9.2vw,139px);letter-spacing:-.031em;white-space:nowrap;line-height:1.18;margin:.19em 0 .21em -.045em}
+.tag{font-size:clamp(22px,2.85vw,42px);letter-spacing:.085em;line-height:1.45}
+html[lang=en] .tag{letter-spacing:-.025em}
+.intro{font-size:clamp(15px,1.32vw,20px);color:var(--dim);max-width:32em;margin-top:14px;text-wrap:pretty}
+.actions{margin-top:clamp(30px,3.15vw,52px);gap:26px;flex-wrap:wrap}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:48px;border-bottom:1px solid var(--line);white-space:nowrap}
+.action.primary{background:var(--ink);color:var(--paper);padding:0 21px;border:1px solid transparent;border-radius:3px}
+.action.primary:hover{background:var(--red)}
+.action svg{width:18px}
+.proof{width:100%;max-width:435px;justify-self:end}
+.grid{display:grid;overflow:clip;place-items:center;position:relative;aspect-ratio:1;color:var(--red);border:1px solid var(--line);background:
+ linear-gradient(45deg,transparent calc(50% - .5px),var(--faint) 50%,transparent calc(50% + .5px)),
+ linear-gradient(-45deg,transparent calc(50% - .5px),var(--faint) 50%,transparent calc(50% + .5px)),
+ linear-gradient(var(--line),var(--line)) center / 1px 100% no-repeat,
+ linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat}
+.grid::before,.grid::after{position:absolute;content:'';inset:0;border:solid currentColor;border-width:1px 0;mask:linear-gradient(90deg,#000 11px,transparent 11px calc(100% - 11px),#000 0)}
+.grid::after{transform:rotate(90deg)}
+#glyph{display:grid;place-items:center;position:absolute;inset:0;font-size:min(28vw,360px);line-height:1;text-align:center;transform:translateY(-.036em);letter-spacing:0}
+.proof figcaption{display:flex;position:relative;isolation:isolate;justify-content:space-between;align-items:center;padding-top:10px;color:var(--dim)}
+.pager{display:flex;gap:5px;align-items:center}
+.pager button{width:44px;height:40px;font-size:22px;line-height:1}
+.pager button:last-child{margin-right:-10px}
+section{padding:clamp(42px,5vw,74px) 0;border-top:1px solid var(--ink)}
+.heading{display:flex;gap:20px;align-items:center;margin-bottom:30px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:clamp(28px,3.1vw,47px);line-height:1.35;letter-spacing:-.015em}
+h2 sup{font:400 13px var(--mono);color:var(--red);margin-right:18px;vertical-align:top;position:relative;top:.5em}
+.line,.samples{flex-wrap:wrap}
+.samples button,#reset{font-size:13px;min-height:40px;color:var(--dim);border-bottom:1px solid transparent}
+.samples button:hover,#reset:hover{color:var(--red);border-color:var(--red)}
+.sheet{padding:clamp(14px,2.3vw,36px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+#sheet{width:100%;height:clamp(280px,29vw,440px);resize:vertical;background:transparent;display:block;border:0;overflow:auto;font:400 44px/1.65 var(--serif);caret-color:var(--red);color:var(--ink);padding:.15em .2em;border-radius:0;overflow-wrap:anywhere}
+#sheet:focus-visible{outline:1px solid var(--red)}
+#sheet.vertical{writing-mode:vertical-rl;resize:none;text-orientation:mixed;white-space:pre-wrap}
+#sheet.std{font-family:'Lovely Serif Std','Hiragino Mincho ProN','Yu Mincho',serif}
+#coverage{color:var(--dim);margin-top:18px;display:block}
+#coverage.warn,#error{color:var(--red)}
+.adjust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.8%;padding:26px 0;border-bottom:1px solid var(--line)}
+.adjust label{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.adjust input{width:100%;margin:0;height:26px}
+output{font-size:13px;color:var(--red)}
+.choices{flex-wrap:wrap;gap:10px 28px;margin:18px 0 12px}
+.choices label{display:inline-flex;gap:7px;align-items:center;min-height:40px;cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+select{border:1px solid var(--line);padding:7px 10px;max-width:100%;border-radius:3px}
+#reset{margin-left:auto}
+.spread,.download{display:grid;grid-template-columns:1.22fr 1fr;gap:6%;align-items:center}
+.reading{max-width:38em}
+.reading h3{font-size:clamp(28px,3.1vw,48px);margin-bottom:18px;letter-spacing:.035em}
+.reading p{font-size:clamp(16px,1.5vw,22px);line-height:2;text-align:justify}
+.reading p[lang=en]{font-size:clamp(19px,1.7vw,26px);line-height:1.65;margin:1.4em 0;text-align:left}
+.vertical-text{display:grid;place-items:center;background:var(--ink);color:var(--paper);min-height:clamp(345px,36vw,500px);padding:24px 0}
+.vertical-text p{font-size:clamp(22px,2.25vw,34px);writing-mode:vertical-rl;letter-spacing:.17em;line-height:2.1;height:12em}
+.alphabet{font-size:clamp(23px,3.2vw,45px);line-height:1.62;letter-spacing:.055em;word-break:break-all;margin:24px 0}
+.alphabet + .alphabet{padding-top:22px;border-top:1px solid var(--line)}
+details{border-block:1px solid var(--line);margin-top:25px}
+summary{padding:18px 0;cursor:pointer}
+.wall{font-size:clamp(22px,2vw,32px);line-height:1.85;letter-spacing:.16em;padding:12px 0 28px}
+.art{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:25px 0 5px}
+.art img{width:100%;display:block;border:1px solid var(--line)}
+.download{align-items:start}
+.download a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;border-top:1px solid var(--line);text-decoration:none;font-size:clamp(19px,1.8vw,26px)}
+.download a:last-child{border-bottom:1px solid var(--line)}
+.download a small{display:block}
+.download .fine{margin-top:12px}
+.snippet{background:var(--card);border:1px solid var(--line);padding:18px;margin:16px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 var(--mono)}
+.snippet button{color:var(--red);text-decoration:underline;min-height:40px}
+footer{justify-content:space-between;flex-wrap:wrap;color:var(--dim);min-height:110px;border-top:1px solid var(--line)}
+footer .row{gap:16px}
+@media(max-width:900px){
+  header{height:76px}nav{gap:22px}.tools{margin-left:auto}
+  .hero{grid-template-columns:1.55fr 1fr}.actions{gap:15px}.action{gap:12px;font-size:13px}
+  .action.primary{padding:0 15px}.samples{gap:18px}.spread,.download{gap:4%}.meta{font-size:11px}
+}
+@media(max-width:735px){
+  nav{display:none}.hero,.spread,.download{display:block}.hero{padding:45px 0 32px}
+  h1{font-size:15vw;margin:.24em 0}.tag{font-size:clamp(21px,5.8vw,35px)}
+  .intro{max-width:31em;font-size:16px}.proof{width:76%;max-width:330px;margin:46px auto 0}
+  #glyph{font-size:min(57vw,275px)}.tools{gap:4px}header{height:67px}.mark{width:25px}
+  .wordmark{font-size:20px;gap:7px}.actions{margin-top:24px}.heading{gap:10px;margin-bottom:19px}
+  .adjust{grid-template-columns:1fr;gap:9px;padding:18px 0}.adjust label{display:grid;grid-template-columns:76px 60px 1fr;gap:10px}
+  .choices{gap:6px 18px}.vertical-text,.download>div+div{margin-top:30px}.art{grid-template-columns:1fr;gap:12px}
+  .samples{gap:4px 16px}.samples button{min-height:34px}.alphabet{letter-spacing:.02em}
+  footer{padding-block:24px;gap:14px}h2 sup{margin-right:12px}.line{gap:10px}
+}
+@media(max-width:370px){.action{font-size:12px;gap:7px}.actions{gap:10px}.action.primary{padding:0 12px}.meta{letter-spacing:.04em}.wordmark{font-size:18px}.tools button{min-width:36px}}
+@media print{.tools,nav,.actions,.samples,.adjust,.choices,.pager,#use,footer{display:none}.hero,.spread,.reading,.proof,.art img{break-inside:avoid}}
 </style>
 </head>
-<body>
-<header class="wrap">
-  <div class="eyebrow">Typeface preview · v{{VERSION}} · Regular</div>
-  <h1>Lovely Serif<small>ラブリーセリフ</small></h1>
-  <p class="tag">文字から、美しさを。</p>
-  <p class="lead">日常の文章を、もっと美しく、やさしく。静かで、上品で、読むほどに心地よい新しい明朝体です。</p>
-  <p class="lead en">A refined serif typeface for a more beautiful world. Designed for Japanese, with harmony in English.</p>
+<body id="top">
+<header>
+  <a class="wordmark" href="#top">
+    <svg class="mark" aria-hidden="true" viewBox="-20 -20 40 40">
+      <path id="leaf" d="M0 -2 C-8 -7 -4 -15 0 -19 C4 -15 8 -7 0 -2Z"/>
+      <use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="rotate(120)"/>
+      <use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(240)"/><use href="#leaf" transform="rotate(300)"/>
+    </svg>
+    Lovely Serif
+  </a>
+  <nav>
+    <a href="#try"><span class="ja">試し書き</span><span class="en">Try it</span></a>
+    <a href="#read"><span class="ja">組み見本</span><span class="en">Specimen</span></a>
+    <a href="#letters"><span class="ja">収録文字</span><span class="en">Characters</span></a>
+    <a href="#use"><span class="ja">使い方</span><span class="en">Get the font</span></a>
+  </nav>
+  <div class="tools">
+    <button id="language" aria-label="English"><span class="ja" lang="en">EN</span><span class="en" lang="ja">日本語</span></button>
+    <button id="theme" aria-label="ダークモード" aria-pressed="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M12 2.5v19a9.5 9.5 0 0 0 0-19"/></svg>
+    </button>
+  </div>
 </header>
-<nav class="wrap">
-  <a href="#tester">タイプテスター</a><a href="#specimen">見本</a><a href="#vertical">縦書き</a><a href="#chars">文字一覧</a><a href="#compare">Before / After</a><a href="#use">使い方（CSS）</a><a href="#status">状態・課題</a>
-  <a href="#" id="theme" style="margin-left:auto">◐ テーマ</a>
-</nav>
-
-<section id="tester" class="wrap">
-  <h2>タイプテスター</h2>
-  <p class="sub">下の枠に自由に入力してください。すべて実際の Lovely Serif（woff2）で表示されます。</p>
-  <div class="tester">
-    <div class="card controls">
-      <label>サイズ <input type="range" id="size" min="11" max="180" value="40"><span class="val" id="sizeval">40px</span></label>
-      <label>行間 <input type="range" id="lh" min="100" max="260" value="170"><span class="val" id="lhval">1.70</span></label>
-      <label>字間 <input type="range" id="ls" min="-5" max="40" value="0"><span class="val" id="lsval">0.00em</span></label>
-      <span class="chips">
-        <button class="chip" data-toggle="vert" aria-pressed="false">縦書き</button>
-        <button class="chip" data-feat="palt" aria-pressed="false">palt（詰め）</button>
-        <button class="chip" data-feat="kern" aria-pressed="true">kern</button>
-        <button class="chip" data-toggle="cmp" aria-pressed="false">Noto Serif JP と比較</button>
-      </span>
-      <span class="chips" style="width:100%">
-        <button class="chip" data-sample="jp">日本語</button>
-        <button class="chip" data-sample="en">English</button>
-        <button class="chip" data-sample="mix">混植</button>
-        <button class="chip" data-sample="kana">かな</button>
-        <button class="chip" data-sample="kanji">常用漢字</button>
-        <button class="chip" data-sample="num">数字・記号</button>
-        <button class="chip" data-sample="site">サイト見出し風</button>
-      </span>
-    </div>
-    <div id="sheet" class="card" contenteditable="true" spellcheck="false">ことばが、日常をやさしくする。
-Lovely Serif は、やわらかな明朝体。
-Beauty in every letter.</div>
-  </div>
-</section>
-
-<section id="specimen" class="wrap">
-  <h2>見本</h2>
-  <p class="sub">本文・見出し・英文、それぞれの表情。</p>
-  <div class="grid2">
-    <div class="card spec">
-      <p class="big">やさしく、上品に、美しく。</p>
-      <p>静かで、強くて、やさしい。日常の文章から、特別な場面まで、すべての文字に美しさを。</p>
-      <p>季節の移ろいの中で、言葉はそっと息をする。光と影が織りなす情景に、心は静かにほどけていく。美しい文字は、美しい時間をつくる。</p>
-      <p>「永」「美」「文」などの線の終端を美しく、ウロコ（三角形のとめ）には丸みを。「あ」「の」「り」「は」は、筆の抜けのような柔らかな曲線に。</p>
-    </div>
-    <div class="card spec en">
-      <p class="big">Beauty in every letter.</p>
-      <p>A quiet, timeless serif. Designed for clarity, harmony, and a more beautiful everyday. The Latin keeps the elegant proportions of Nanum Myeongjo, with slightly rounded serifs and a delicate upward sweep at the exit of m, n, i, l and k.</p>
-      <p>Mixed text — 日本語と English を混ぜても、高さと線の強弱が揃うように調整しています。2026年11月、Lovely Serif v{{VERSION}}。</p>
-      <p style="font-size:14px;color:var(--ink2)">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp; ? ! , . ; : ‘ ’ “ ” ( ) [ ] @ # % $ € ¥</p>
+<main>
+<div class="hero">
+  <div>
+    <div class="meta"><i></i>Regular 400 &nbsp; · &nbsp; v{{VERSION}}</div>
+    <h1>Lovely Serif</h1>
+    <p class="tag"><span class="ja">文字から、美しさを。</span><span class="en">Beauty in every letter.</span></p>
+    <p class="intro"><span class="ja">日本語と英語のための、やわらかな明朝体。<br>細い払いと丸みのある筆先が、文章に静かなリズムを生みます。</span><span class="en">A gentle serif for Japanese and English. Tapered strokes and softly rounded terminals bring a quiet rhythm to the page.</span></p>
+    <div class="actions row">
+      <a class="action primary" href="#use"><span class="ja">ダウンロード</span><span class="en">Download</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </a>
+      <a class="action" href="#try"><span class="ja">書いてみる</span><span class="en">Try it out</span><span aria-hidden="true">↘</span></a>
     </div>
   </div>
-  <div class="card spec sizes" style="margin-top:22px">
-    <p style="font-size:12px">12px 日常の文章を、もっと美しく、やさしく。A refined serif typeface for a more beautiful world.</p>
-    <p style="font-size:14px">14px 日常の文章を、もっと美しく、やさしく。A refined serif typeface for a more beautiful world.</p>
-    <p style="font-size:16px">16px 日常の文章を、もっと美しく、やさしく。A refined serif typeface for a more beautiful world.</p>
-    <p style="font-size:20px">20px 日常の文章を、もっと美しく、やさしく。A refined serif typeface for a more beautiful world.</p>
-    <p style="font-size:28px">28px 日常の文章を、もっと美しく、やさしく。A refined serif typeface.</p>
-    <p style="font-size:40px">40px 文字から、美しさを。Lovely Serif</p>
-    <p style="font-size:64px">64px 永美文あのりは</p>
-  </div>
-</section>
-
-<section id="vertical" class="wrap">
-  <h2>縦書き</h2>
-  <p class="sub">vert / vrt2 / vpal フィーチャー対応。句読点・括弧・長音は縦組み用の字形に置き換わります。</p>
-  <div class="grid2">
-    <div class="card vbox">
-      <p>ことばが、日常をやさしくする。</p>
-      <p>「美しい文字は、美しい時間をつくる。」——季節の移ろいの中で、言葉はそっと息をする…。</p>
-      <p>二〇二六年十一月　Lovely Serif（ラブリーセリフ）</p>
-    </div>
-    <div class="card vbox" style="font-feature-settings:'vpal' 1">
-      <p>縦書き（vpal・詰め組み）</p>
-      <p>『文字から、美しさを。』光と影が織りなす情景に、心は静かにほどけていく。</p>
-      <p>日常に、美しい文字を。</p>
+  <figure class="proof">
+    <div class="grid"><div id="glyph" lang="ja">永</div></div>
+    <figcaption><span id="info" aria-live="polite">永 &nbsp; U+6C38</span>
+      <span class="pager"><button id="prev" aria-label="前の文字">←</button><span id="page">01 / 12</span><button id="next" aria-label="次の文字">→</button></span>
+    </figcaption>
+  </figure>
+</div>
+<noscript>操作には JavaScript を有効にしてください。 Enable JavaScript for interactive controls.</noscript>
+<p class="ui" id="error" role="alert" hidden><span class="ja">フォントを読み込めません。見本の単体版をダウンロードしてください。</span><span class="en">The font did not load. Please download the standalone specimen.</span></p>
+<section id="try">
+  <div class="heading">
+    <h2><sup>01</sup><label for="sheet" style="font:inherit"><span class="ja">試し書き</span><span class="en">Try your own text</span></label></h2>
+    <div class="samples">
+      <button data-sample="ja" lang="ja">日本語</button>
+      <button data-sample="en" lang="en">English</button>
+      <button data-sample="mixed"><span class="ja">日英混植</span><span class="en">Mixed</span></button>
+      <button data-sample="figures"><span class="ja">数字と記号</span><span class="en">Figures</span></button>
     </div>
   </div>
+  <div class="sheet">
+    <textarea id="sheet" spellcheck="false" maxlength="8000" autocomplete="off" autocorrect="off" autocapitalize="off" aria-describedby="coverage privacy" lang="ja">雨があがると、かすかな光がさした。
+The first light after the rain.</textarea>
+    <span id="coverage" class="fine" aria-live="polite"></span>
+  </div>
+  <div class="adjust">
+    <label><span><span class="ja">文字サイズ</span><span class="en">Size</span></span><output for="size" id="sizeVal"></output><input type="range" id="size" min="12" max="128" value="44"></label>
+    <label><span><span class="ja">字間</span><span class="en">Tracking</span></span><output for="tracking" id="trackingVal"></output><input type="range" id="tracking" min="-6" max="25" value="0"></label>
+    <label><span><span class="ja">行の高さ</span><span class="en">Leading</span></span><output for="leading" id="leadingVal"></output><input type="range" id="leading" min="100" max="240" step="5" value="165"></label>
+  </div>
+  <div class="choices">
+    <select id="font" aria-label="使用フォント"><option value="0">Full · {{FULL_SIZE}} MB</option><option value="1">Std · {{STD_SIZE}} MB</option></select>
+    <label><input type="checkbox" id="vertical"><span class="ja">縦書き</span><span class="en">Vertical</span></label>
+    <label><input type="checkbox" id="palt"><span class="ja">約物を詰める</span><span class="en">Proportional spacing</span></label>
+    <label><input type="checkbox" id="kern" checked><span class="ja">カーニング</span><span class="en">Kerning</span></label>
+    <label><input type="checkbox" id="liga" checked><span class="ja">合字</span><span class="en">Ligatures</span></label>
+    <button id="reset"><span class="ja">リセット</span><span class="en">Reset</span></button>
+  </div>
+  <p class="fine" id="privacy"><span class="ja">入力した文章をこのページが保存・送信することはありません。収録の判定は文字単位です。異体字や実際の代替書体までは判定できません。</span><span class="en">This page never saves or sends your text. Coverage is checked by code point. Variation sequences and the font actually used for fallback may differ.</span></p>
 </section>
-
-<section id="chars" class="wrap">
-  <h2>文字一覧</h2>
-  <p class="sub">{{N_GLYPHS}} グリフ · {{N_CODEPOINTS}} 文字 · JIS X 0208 漢字 {{N_JIS208}} · JIS X 0213 第1面漢字（常用・人名用をすべて含む）{{N_JIS213}}</p>
-  <div class="card chars">{{HIRAGANA}}</div>
-  <div class="card chars" style="margin-top:14px">{{KATAKANA}}</div>
-  <div class="card chars small" style="margin-top:14px">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÀÁÂÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜß àáâäåæçèéêëìíîïñòóôõöøùúûüÿ<br>！？、。・「」『』【】〈〉《》〔〕（）［］｛｝〒〓※〜…―‐ ー 々〆〇 ゛゜ ①②③④⑤⑥⑦⑧⑨⑩ ⅠⅡⅢ ㈱ ℃ ← → ↑ ↓ ○●◎□■△▲▽▼◇◆☆★ ♪ ♭ ♯ ¥ € ＡＢＣ ａｂｃ １２３ ｱｲｳｴｵ</div>
-  <div class="card wall" style="margin-top:14px">{{KANJI_WALL}}</div>
-  <p class="note" style="margin-top:10px">上の漢字は JIS 第1水準からの抜粋（9字おき）。全収録文字は reports/coverage.md を参照。</p>
-  <h2 style="margin-top:36px">ウェイト</h2>
-  <p class="sub">v0.1 は Regular のみ。Light / Medium / SemiBold / Bold は設計中（単純な太さ変更では完成扱いにしません）。</p>
-  <div class="card weights">
-    <div class="todo"><div class="ei">永</div><div class="lab">Light（予定）</div></div>
-    <div><div class="ei">永</div><div class="lab">Regular ✓</div></div>
-    <div class="todo"><div class="ei">永</div><div class="lab">Medium（予定）</div></div>
-    <div class="todo"><div class="ei">永</div><div class="lab">SemiBold（予定）</div></div>
-    <div class="todo"><div class="ei">永</div><div class="lab">Bold（予定）</div></div>
+<section id="read">
+  <div class="heading"><h2><sup>02</sup><span class="ja">組み見本</span><span class="en">On the page</span></h2><span class="meta">日本語 &nbsp; / &nbsp; English</span></div>
+  <div class="spread">
+    <div class="reading">
+      <h3 lang="ja">窓辺の手紙</h3>
+      <p lang="ja">封筒のすみには、小さな青い鳥が一羽。便箋をひらくと、見覚えのある字が、少し右に傾いて並んでいた。声に出して読んでみる。遠くの町で暮らす人の、話す速さまで思い出した。</p>
+      <p lang="en">There was a little blue bird in the corner of the envelope. Inside, the familiar letters leaned gently to the right. As I read the note aloud, I remembered the pace of a voice I hadn’t heard in years.</p>
+      <div class="meta"><i></i>Tōkyō &nbsp; → &nbsp; Ōsaka &nbsp; 08:45</div>
+    </div>
+    <div class="vertical-text"><p lang="ja">あの坂の向こうに、<br>海が見える。<br>手紙にはただ、<br>そう書いてあった。</p></div>
   </div>
 </section>
-
-<section id="compare" class="wrap">
-  <h2>Before / After</h2>
-  <p class="sub">左＝元フォント（Noto Serif JP / Nanum Myeongjo）、中＝Lovely Serif、右＝重ね合わせ（赤点線＝元、青点＝新しく追加した丸めの節点）。</p>
-  <div class="card ab" style="margin-bottom:18px">
-    <div><div class="lab">NOTO SERIF JP（Google Fonts から読込）</div><div class="t noto">永美文字 あのりは 文字から、美しさを。</div><div class="t noto en">Beauty in every letter. mnag</div></div>
-    <div><div class="lab">LOVELY SERIF</div><div class="t">永美文字 あのりは 文字から、美しさを。</div><div class="t en">Beauty in every letter. mnag</div></div>
-  </div>
-  <div class="cmpgrid">
-    <figure><img src="{{COMPARE_URL}}uni6C38.svg" alt="永 before/after"><figcaption>永 — 左右のハライを伸ばしテーパー、はね・ウロコの丸み（手作業編集＋コーナー丸め）</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni7F8E.svg" alt="美 before/after"><figcaption>美 — ハライの伸長、横画の終端（ウロコ）を丸く</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni6587.svg" alt="文 before/after"><figcaption>文 — 点を筆の形に近く、ハライの先端を柔らかく</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni3042.svg" alt="あ before/after"><figcaption>あ — 接線を滑らかに、終筆を伸ばす</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni306E.svg" alt="の before/after"><figcaption>の — 終筆の切り口を抜きの形に</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni308A.svg" alt="り before/after"><figcaption>り — 終筆を伸ばして細く</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}uni306F.svg" alt="は before/after"><figcaption>は — 結びの出口を少し長く</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}m.svg" alt="m before/after"><figcaption>m — 右足のセリフに繊細な払い、全体を +3 unit 太らせて日本語と黒さを統一、セリフの角を丸く</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}n.svg" alt="n before/after"><figcaption>n — 同上</figcaption></figure>
-    <figure><img src="{{COMPARE_URL}}a.svg" alt="a before/after"><figcaption>a — 角の丸め＋太さ調整（払い編集は対象外）</figcaption></figure>
+<section id="letters">
+  <div class="heading"><h2><sup>03</sup><span class="ja">収録文字</span><span class="en">Character set</span></h2><div class="meta">{{N_GLYPHS}} glyphs</div></div>
+  <p class="ui"><span class="ja">通常版は{{N_CODEPOINTS}}文字、軽量版は{{N_STD}}文字。どちらも常用漢字2,136字を収録し、通常版は人名用漢字863字もすべて収録しています。</span><span class="en">Full covers {{N_CODEPOINTS}} code points and Std covers {{N_STD}}. Both include all 2,136 Jōyō kanji. Full also covers all 863 Jinmeiyō kanji.</span></p>
+  <div class="alphabet" lang="en">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; ? ! “ ” ( ) · £ ¥ € $<br>Ōō Āā Īī Ūū Ēē Œœ Àé ü ñ ç &nbsp; ff fi fl ffi ffl</div>
+  <div class="alphabet" lang="ja">{{HIRAGANA}}<br><br>{{KATAKANA}}</div>
+  <p class="fine"><span class="ja">ゑ・ヱ・ヹ・㋽は非収録です。異体字セレクタには対応していません。固有名詞の字形は必ずご確認ください。</span><span class="en">The characters ゑ, ヱ, ヹ and ㋽ are intentionally omitted. Variation selectors are unsupported. Check the exact forms of proper names.</span></p>
+  <details><summary><span class="ja">漢字を抜粋して見る</span><span class="en">View a selection of kanji</span></summary><p class="wall" lang="ja">{{KANJI_WALL}}</p></details>
+</section>
+<section id="detail">
+  <div class="heading"><h2><sup>04</sup><span class="ja">線の表情</span><span class="en">Inside the outlines</span></h2></div>
+  <p class="ui"><span class="ja">左から、調整前の輪郭、仕上がり、重ね合わせ。永の払い、かの点、英字の足元を見比べてください。</span><span class="en">From left to right, the starting outline, the finished letter and an overlay. Follow the sweep of 永, the dot of か and the feet of the Latin letters.</span></p>
+  <div class="art">
+    <img src="{{ART_uni6C38}}" alt="永" loading="lazy"><img src="{{ART_uni7F8E}}" alt="美" loading="lazy">
+    <img src="{{ART_uni304B}}" alt="か" loading="lazy"><img src="{{ART_uni3059}}" alt="す" loading="lazy">
+    <img src="{{ART_m}}" alt="m" loading="lazy"><img src="{{ART_a}}" alt="a" loading="lazy">
   </div>
 </section>
-
-<section id="use" class="wrap">
-  <h2>使い方（CSS）</h2>
-  <p class="sub">サイト全体のフォントを Lovely Serif に置き換えるには、woff2 を配置してこれを追加するだけです。</p>
-<pre>@font-face {
-  font-family: "Lovely Serif";
-  src: url("/fonts/LovelySerif-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-html, body { font-family: "Lovely Serif", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-/* 縦書き */  .tate { writing-mode: vertical-rl; }
-/* 詰め組み */ .palt { font-feature-settings: "palt" 1; }</pre>
-  <p class="note">macOS では <code>LovelySerif-Regular.otf</code>（または .ttf）をダブルクリック → Font Book で「インストール」。ファミリー名は「Lovely Serif」（日本語環境では「ラブリーセリフ」）として表示されます。</p>
+<section id="use">
+  <div class="heading"><h2><sup>05</sup><span class="ja">使い方とダウンロード</span><span class="en">Download &amp; use</span></h2><div class="meta">SIL OFL 1.1</div></div>
+  <div class="download">
+    <div>
+      <a href="{{RELEASE}}/LovelySerif-Desktop.zip"><span>Desktop<small><span class="ja">OTF または TTF の片方だけをインストール</span><span class="en">Install either OTF or TTF, just one</span></small></span><span aria-hidden="true">↓</span></a>
+      <a href="{{RELEASE}}/LovelySerif-Web.zip"><span>Web<small>WOFF2 · Full / Std · CSS · HTML · Next.js</small></span><span aria-hidden="true">↓</span></a>
+      <a href="{{RELEASE}}/LovelySerif-Source.zip"><span>Source<small><span class="ja">編集用 UFO とビルド手順</span><span class="en">Editable UFO master and build instructions</span></small></span><span aria-hidden="true">↓</span></a>
+      <a href="{{RELEASE}}/LovelySerif-Specimen.html"><span><span class="ja">オフライン見本</span><span class="en">Offline specimen</span><small>HTML · Full + Std</small></span><span aria-hidden="true">↓</span></a>
+    </div>
+    <div>
+      <p class="ui"><span class="ja">Web 版の fonts フォルダをページと同じ階層に置いて、次のコードを使います。</span><span class="en">Put the Web package’s fonts folder next to your HTML file. Link the stylesheet and apply the class.</span></p>
+      <div class="snippet">
+        <pre><code id="snippet">&lt;link rel="stylesheet" href="./fonts/lovely-serif.css"&gt;
+&lt;p class="lovely-serif" lang="ja"&gt;
+  文字から、美しさを。 Lovely Serif
+&lt;/p&gt;</code></pre>
+        <button id="copy"><span class="ja">コードをコピー</span><span class="en">Copy code</span></button>
+        <span class="fine" id="copied" role="status"></span>
+      </div>
+      <p class="fine"><span class="ja">軽量版のクラス名は lovely-serif-std。再配布するときはライセンスと著作権表示を添えてください。</span><span class="en">Use lovely-serif-std for the smaller file. Keep the license and copyright notices when redistributing.</span></p>
+      <p class="fine"><a href="{{PROJECT}}/releases/tag/v{{VERSION}}"><span class="ja">更新情報と SHA-256</span><span class="en">Release notes and SHA-256</span></a></p>
+    </div>
+  </div>
+  <details><summary><span class="ja">著作権とライセンス</span><span class="en">Copyright and licenses</span></summary><pre lang="en">{{LICENSE}}</pre></details>
 </section>
-
-<section id="status" class="wrap">
-  <h2>状態・残る課題（v{{VERSION}}）</h2>
-  <ul class="issues">
-    <li>Regular 1ウェイトのみ。Light / Medium / SemiBold / Bold は、Noto Serif JP の可変軸と Nanum Myeongjo Bold を元に設計予定。</li>
-    <li>アクセント付きラテン（À É ñ ü ç など Latin-1 全部）は Nanum の基本字＋アクセント部品で合成済み。中欧系（Č Š Ž Ő Ł 以外の Latin Extended-A の大半）は未収録で、代替フォントで表示されます。</li>
-    <li>「ゑ」「ヱ」「ヹ」「㋽」は意図的に収録していません（代替フォントで表示）。</li>
-    <li>ヒンティング無し（macOS / iOS / Chrome / Safari は問題なし。Windows の小さいサイズでは輪郭が粗く見えることがあります）。</li>
-    <li>ラテンのカーニングは Nanum Myeongjo の 55 ペアのみ（字間の衝突は全 2,500 ペアで検査済み・0件）。</li>
-    <li>手作業で字形を編集したのは代表的な文字（永 美 文 字 あ の り は か す / m n i l k ほか）。その他の文字はアルゴリズム（角の丸め・接線の平滑化・太さ補正）による自動調整です。</li>
-  </ul>
-</section>
-
-<footer class="wrap">
-  Lovely Serif — SIL Open Font License 1.1. Latin after Nanum Myeongjo © 2010 NHN Corporation (OFL). Japanese after Noto Serif JP © 2017–2024 Adobe (OFL). 本ページのフォント表示はすべて実ファイル（woff2）によるものです。
+</main>
+<footer>
+  <span>Lovely Serif &nbsp; · &nbsp; <span class="ja">平山大貴</span><span class="en">Daiki Hirayama</span></span>
+  <span class="row"><a href="{{PROJECT}}">GitHub ↗</a><a href="#top"><span class="ja">先頭へ ↑</span><span class="en">Top ↑</span></a></span>
 </footer>
-
 <script>
-const SAMPLES = {
- jp: "季節の移ろいの中で、言葉はそっと息をする。\n光と影が織りなす情景に、心は静かにほどけていく。\n美しい文字は、美しい時間をつくる。",
- en: "Beauty in every letter.\nA quiet, timeless serif, designed for clarity, harmony, and a more beautiful everyday.\nThe quick brown fox jumps over the lazy dog. 0123456789",
- mix: "2026年11月、Lovely Serif v{{VERSION}} を公開。\nTokyo（東京）から Kyoto（京都）へ、Shinkansen で 2 時間 15 分。\n「Typeface Concept — ことばが、日常をやさしくする。」",
- kana: "あいうえお かきくけこ さしすせそ たちつてと なにぬねの\nはひふへほ まみむめも やゆよ らりるれろ わをん\nアイウエオ カキクケコ サシスセソ タチツテト ナニヌネノ\nハヒフヘホ マミムメモ ヤユヨ ラリルレロ ワヲン",
- kanji: "永美文字 愛国春夏秋冬 憂鬱薔薇檸檬 𠮟剝頰塡\n一二三四五六七八九十百千万億 日月火水木金土\n東京都渋谷区神宮前 新幹線 自由 平和 希望 感謝",
- num: "0123456789 ０１２３４５６７８９\n¥1,980 $24.99 €15 12:30 2026/11/01 50% #1 @home\n！？、。・「」『』【】〈〉（）［］〒※〜…―ー ①②③ ← → ○●◎□■☆★",
- site: "ラブリーセリフ\nSTUDIO & GALLERY\nやさしく、上品に、美しく。\nWorks  Journal  About  Contact"
+'use strict';
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const glyphs = Array.from('永美かす愛あRag&の字');
+const maps = {{CMAP}}.map(list => new Set(list));
+const samples = {
+  ja: '雨があがると、かすかな光がさした。\nあの坂の向こうに、海が見える。',
+  en: 'I left the office after five, just in time for the last train.\nCoffee, flight, affinity, offline.',
+  mixed: $('sheet').defaultValue,
+  figures: 'Tōkyō → Ōsaka　08:45\n12,800 円　€85.50　O0 Il1\nAV To Wa　ff fi fl ffi ffl'
 };
-const sheet = document.getElementById('sheet');
-const size = document.getElementById('size'), lh = document.getElementById('lh'), ls = document.getElementById('ls');
-const feats = { palt: false, kern: true };
-function apply() {
-  sheet.style.fontSize = size.value + 'px'; document.getElementById('sizeval').textContent = size.value + 'px';
-  sheet.style.lineHeight = (lh.value / 100).toFixed(2); document.getElementById('lhval').textContent = (lh.value / 100).toFixed(2);
-  sheet.style.letterSpacing = (ls.value / 100).toFixed(2) + 'em'; document.getElementById('lsval').textContent = (ls.value / 100).toFixed(2) + 'em';
-  sheet.style.fontFeatureSettings = Object.entries(feats).map(([k, v]) => `"${k}" ${v ? 1 : 0}`).join(', ');
+let pos = 0;
+const t = (ja, en) => root.lang === 'ja' ? ja : en;
+function step(delta) {
+  pos = (pos + delta + glyphs.length) % glyphs.length;
+  const c = glyphs[pos];
+  $('glyph').textContent = c;
+  $('info').textContent = c + '  ·  U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+  $('page').textContent = String(pos + 1).padStart(2, '0') + ' / ' + glyphs.length;
 }
-[size, lh, ls].forEach(el => el.addEventListener('input', apply));
-document.querySelectorAll('[data-feat]').forEach(b => b.addEventListener('click', () => {
-  feats[b.dataset.feat] = !feats[b.dataset.feat]; b.setAttribute('aria-pressed', feats[b.dataset.feat]); apply();
-}));
-document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
-  const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
-  sheet.classList.toggle(b.dataset.toggle, on);
-}));
-document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => { sheet.textContent = SAMPLES[b.dataset.sample]; }));
-document.getElementById('theme').addEventListener('click', e => {
-  e.preventDefault();
-  const cur = document.documentElement.getAttribute('data-theme');
-  const dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
-});
-apply();
-document.fonts.load('40px "Lovely Serif"').then(() => { document.body.dataset.fontLoaded = '1'; });
+function coverage() {
+  const chars = new Set($('sheet').value.replace(/[\n\r\t]/gu, ''));
+  const missing = Array.from(chars).filter(c => !maps[+$('font').value].has(c.codePointAt(0)));
+  const list = missing.slice(0, 8).map(c => /[\p{C}\p{M}\p{Z}]/u.test(c) ?
+    'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : c).join(' ');
+  $('coverage').classList.toggle('warn', missing.length > 0);
+  $('coverage').textContent = !chars.size ? t('ここに文章を入力してください。', 'Type something above.') :
+    missing.length ? t('非収録の文字 ' + missing.length + '種　', missing.length + ' outside this font · ') +
+      list + (missing.length > 8 ? ' …' : '') :
+      t('入力した文字はすべて収録されています。', 'All characters are in this font.');
+}
+function update() {
+  const sheet = $('sheet'), vert = $('vertical').checked;
+  sheet.classList.toggle('vertical', vert);
+  sheet.classList.toggle('std', $('font').value === '1');
+  const size = $('size').value + 'px';
+  const tracking = +$('tracking').value / 100 + 'em';
+  const leading = (+$('leading').value / 100).toFixed(2);
+  $('sizeVal').textContent = size;
+  $('trackingVal').textContent = tracking;
+  $('leadingVal').textContent = leading;
+  sheet.style.fontSize = size;
+  sheet.style.letterSpacing = tracking;
+  sheet.style.lineHeight = leading;
+  sheet.style.fontFeatureSettings = '"' + (vert ? 'vpal' : 'palt') + '" ' + Number($('palt').checked) +
+    ', "kern" ' + Number($('kern').checked) + ', "liga" ' + Number($('liga').checked);
+  coverage();
+}
+function language(lang) {
+  root.lang = lang;
+  $('language').setAttribute('aria-label', t('English', '日本語'));
+  $('theme').setAttribute('aria-label', t('ダークモード', 'Dark mode'));
+  $('prev').setAttribute('aria-label', t('前の文字', 'Previous character'));
+  $('next').setAttribute('aria-label', t('次の文字', 'Next character'));
+  $('font').setAttribute('aria-label', t('使用フォント', 'Font coverage'));
+  $('copied').textContent = '';
+  coverage();
+}
+function theme(dark) {
+  root.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').setAttribute('aria-pressed', String(dark));
+}
+function sample(key) {
+  $('sheet').value = samples[key];
+  $('sheet').lang = key === 'en' ? 'en' : 'ja';
+  $('sheet').setSelectionRange(0, 0);
+  $('sheet').scrollTop = $('sheet').scrollLeft = 0;
+  coverage();
+}
+$('language').onclick = () => language(t('en','ja'));
+$('theme').onclick = () => theme(root.dataset.theme !== 'dark');
+$('next').onclick = () => step(1);
+$('prev').onclick = () => step(-1);
+$('sheet').oninput = coverage;
+document.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => sample(b.dataset.sample));
+document.querySelectorAll('#try input, #font').forEach(el => el.oninput = update);
+$('font').onchange = update;
+$('reset').onclick = () => {
+  document.querySelectorAll('#try input').forEach(el => {
+    if (el.type === 'range') el.value = el.defaultValue;
+    else el.checked = el.defaultChecked;
+  });
+  $('font').value = '0';
+  sample('mixed');
+  update();
+};
+$('copy').onclick = async () => {
+  try {
+    // Make the example selectable even if a browser never resolves clipboard permission.
+    const text = $('snippet').textContent;
+    if (!navigator.clipboard) throw new Error('clipboard unavailable');
+    await Promise.race([
+      navigator.clipboard.writeText(text),
+      new Promise((_, reject) => setTimeout(reject, 2000))
+    ]);
+    $('copied').textContent = t('コピーしました。', 'Copied.');
+  } catch {
+    const selection = window.getSelection(), range = document.createRange();
+    range.selectNodeContents($('snippet'));
+    selection.removeAllRanges(); selection.addRange(range);
+    $('copied').textContent = t('選択したコードをコピーしてください。', 'Copy the selected text.');
+  }
+};
+step(0);
+theme(matchMedia('(prefers-color-scheme: dark)').matches);
+const locale = new URLSearchParams(location.search).get('lang');
+language(['ja','en'].includes(locale) ? locale : navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en');
+update();
+document.fonts.addEventListener('loadingerror', () => { $('error').hidden = false; });
 </script>
 </body>
 </html>

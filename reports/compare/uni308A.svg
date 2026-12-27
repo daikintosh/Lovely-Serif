@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni308A り · edit: tail-9/-8 hand_edit smooth_joins(5) soften_corners(4)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M372 -51 383 -74C651 -4 743 163 743 370C743 548 688 677 568 677C503 677 433 617 386 534C375 514 367 515 371 536C378 575 384 605 394 637C400 661 407 675 407 696C407 718 378 763 341 788C327 798 313 804 293 810L280 797C322 749 337 725 337 673C337 619 289 426 289 318C289 292 294 246 304 225C313 205 325 200 339 200C355 200 367 212 367 232C367 265 361 294 361 334C361 404 381 463 413 525C448 592 511 637 558 637C628 637 673 540 673 377C673 198 614 46 372 -51Z" fill="#777" stroke="none"/>
@@ -38,5 +39,5 @@
 <circle cx="558.0" cy="637.0" r="6.666666666666667" fill="#e33"/>
 <circle cx="673.0" cy="377.0" r="6.666666666666667" fill="#e33"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni308A り · edit: tail-9/-8 hand_edit smooth_joins(5) soften_corners(4)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni308A · overlay</text>
 </svg>

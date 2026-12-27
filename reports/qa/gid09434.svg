@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>uniFF07 {&quot;xor&quot;: 0.171, &quot;area&quot;: 0.171}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M486.328125 594.7265625H511.71875L536.1328125 792.96875C537.4348983764648 801.4323120117188 534.5052108764648 810.05859375 527.34375 818.84765625C520.1822916666666 827.63671875 510.7421875 832.03125 499.0234375 832.03125C488.6067708333333 832.03125 479.8177083333333 827.63671875 472.65625 818.84765625C465.4947929382324 810.05859375 462.5651054382324 801.4323120117188 463.8671875 792.96875Z" fill="#777" stroke="none"/>
@@ -23,5 +24,5 @@
 <circle cx="461.0" cy="793.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="482.0" cy="602.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">uniFF07 {"xor": 0.171, "area": 0.171}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">uniFF07 · overlay</text>
 </svg>

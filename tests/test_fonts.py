@@ -4,6 +4,7 @@
 """
 import os
 import unittest
+from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
@@ -21,7 +22,9 @@ class FontSmoke(unittest.TestCase):
         cls.otf = load("LovelySerif-Regular.otf")
         cls.ttf = load("LovelySerif-Regular.ttf")
         cls.std = load("LovelySerif-Regular-std.woff2")
-        cls.joyo = open(os.path.join(ROOT, "data", "joyo.txt"), encoding="utf-8").read().strip()
+        cls.joyo = (Path(ROOT) / "data" / "joyo.txt").read_text(encoding="utf-8").strip()
+        for font in (cls.otf, cls.ttf, cls.std):
+            cls.addClassCleanup(font.close)
 
     def test_names(self):
         n = self.otf["name"]

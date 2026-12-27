@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>quotesingle {&quot;xor&quot;: 0.164, &quot;area&quot;: 0.164}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M74.21875 594.7265625H99.609375L124.0234375 792.96875C125.32552337646484 801.4323120117188 122.39583587646484 810.05859375 115.234375 818.84765625C108.07291666666667 827.63671875 98.6328125 832.03125 86.9140625 832.03125C76.49739583333333 832.03125 67.70833333333333 827.63671875 60.546875 818.84765625C53.38541793823242 810.05859375 50.45573043823242 801.4323120117188 51.7578125 792.96875Z" fill="#777" stroke="none"/>
@@ -23,5 +24,5 @@
 <circle cx="52.0" cy="793.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="73.0" cy="602.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">quotesingle {"xor": 0.164, "area": 0.164}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">quotesingle · overlay</text>
 </svg>

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>guillemotleft {&quot;xor&quot;: 0.163, &quot;area&quot;: 0.158}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M717.7734375 -89.84375 740.234375 -60.546875 187.5 361.328125 740.234375 783.203125 717.7734375 812.5 120.1171875 361.328125ZM806.640625 -20.5078125 829.1015625 11.71875 375.0 361.328125 830.078125 711.9140625 806.640625 742.1875 306.640625 361.328125Z" fill="#777" stroke="none"/>
@@ -38,5 +39,5 @@
 <circle cx="322.0" cy="348.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="798.0" cy="-16.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">guillemotleft {"xor": 0.163, "area": 0.158}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">guillemotleft · overlay</text>
 </svg>

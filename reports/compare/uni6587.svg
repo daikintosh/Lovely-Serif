@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni6587 ⽂文 · edit: harai+10/+9, dot hand_edit soften_corners(23)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M46 627 55 597H257C296 428 365 291 460 183C355 81 218 -2 43 -63L50 -77C237 -26 384 48 497 144C600 43 730 -30 884 -79C898 -46 926 -26 960 -24L962 -12C800 27 658 93 544 187C659 298 734 436 781 597H929C944 597 953 602 956 613C921 646 863 692 863 692L811 627H533V800C558 803 568 813 570 827L467 837V627ZM280 597H696C660 457 596 332 501 225C399 322 323 445 280 597Z" fill="#777" stroke="none"/>
@@ -61,5 +62,5 @@
 <circle cx="510.0" cy="235.0" r="6.666666666666667" fill="#27c"/>
 <circle cx="491.0" cy="234.0" r="6.666666666666667" fill="#27c"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni6587 ⽂文 · edit: harai+10/+9, dot hand_edit soften_corners(23)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni6587 · overlay</text>
 </svg>

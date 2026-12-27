@@ -1,6 +1,6 @@
 # Outline QA
 
-Glyphs checked: 10374 · flagged: 770
+Glyphs checked: 10374 · flagged: 771
 
 | check | glyphs |
 |---|---|
@@ -9,80 +9,80 @@ Glyphs checked: 10374 · flagged: 770
 | self_intersect | 0 |
 | direction | 0 |
 | degenerate | 0 |
-| xor | 297 |
-| area | 308 |
+| xor | 298 |
+| area | 309 |
 | bbox | 462 |
 
-- `uniFF0D` － — {"xor": 0.386, "area": 0.386}
-- `hyphen` -­‑ — {"xor": 0.382, "area": 0.382}
-- `uniFF0B` ＋ — {"xor": 0.253, "area": 0.253}
-- `trademark` ™ — {"xor": 0.22, "area": 0.165}
-- `uniFF2A` Ｊ — {"xor": 0.213, "area": 0.213}
-- `logicalnot` ¬ — {"xor": 0.195, "area": 0.195}
-- `four` 4 — {"xor": 0.194, "area": 0.19}
-- `uniFF14` ４ — {"xor": 0.193, "area": 0.193}
-- `amacron` ā — {"xor": 0.186, "area": 0.186}
-- `eng` ŋ — {"xor": 0.186, "area": 0.186}
-- `U` U — {"xor": 0.184, "area": 0.11}
-- `Utilde` Ũ — {"xor": 0.183, "area": 0.122}
-- `Uacute` Ú — {"xor": 0.179, "area": 0.114}
-- `Ucircumflex` Û — {"xor": 0.178, "area": 0.115}
-- `guilsinglleft` ‹ — {"xor": 0.178, "area": 0.173}
-- `plus` + — {"xor": 0.177, "area": 0.177}
-- `Ugrave` Ù — {"xor": 0.177, "area": 0.111}
-- `Ubreve` Ŭ — {"xor": 0.177, "area": 0.114}
-- `registered` ® — {"xor": 0.175, "area": 0.172}
-- `uniFF30` Ｐ — {"xor": 0.172, "area": 0.172}
-- `guilsinglright` › — {"xor": 0.171, "area": 0.171}
-- `uniFF07` ＇ — {"xor": 0.171, "area": 0.171}
-- `uniFF28` Ｈ — {"xor": 0.171, "area": 0.171}
-- `uni2035` ｀ — {"xor": 0.171, "area": 0.171}
-- `bracketleft` [ — {"xor": 0.17, "area": 0.168}
-- `Udieresis` Ü — {"xor": 0.169, "area": 0.107}
-- `u` u — {"xor": 0.168, "area": 0.168}
-- `uniFF26` Ｆ — {"xor": 0.168, "area": 0.168}
-- `nacute` ń — {"xor": 0.167, "area": 0.165}
-- `Eng` Ŋ — {"xor": 0.167, "area": 0.167}
-- `r` r — {"xor": 0.166, "area": 0.166}
-- `tbar` ŧ — {"xor": 0.166, "area": 0.163}
-- `ucircumflex` û — {"xor": 0.165, "area": 0.165}
-- `uniFF3D` ］ — {"xor": 0.165, "area": 0.163}
-- `quotesingle` ' — {"xor": 0.164, "area": 0.164}
-- `mu` µ — {"xor": 0.164, "area": 0.164}
-- `ntilde` ñ — {"xor": 0.164, "area": 0.163}
-- `ubreve` ŭ — {"xor": 0.164, "area": 0.164}
-- `uniFF2E` Ｎ — {"xor": 0.164, "area": 0.164}
-- `guillemotleft` « — {"xor": 0.163, "area": 0.158}
-- `utilde` ũ — {"xor": 0.163, "area": 0.161}
-- `ugrave` ù — {"xor": 0.162, "area": 0.162}
-- `uacute` ú — {"xor": 0.162, "area": 0.162}
-- `ncaron` ň — {"xor": 0.162, "area": 0.161}
-- `emacron` ē — {"xor": 0.161, "area": 0.161}
-- `N` N — {"xor": 0.16, "area": 0.16}
-- `t` t — {"xor": 0.16, "area": 0.16}
-- `Ncaron` Ň — {"xor": 0.16, "area": 0.16}
-- `omacron` ō — {"xor": 0.16, "area": 0.16}
-- `Umacron` Ū — {"xor": 0.16, "area": 0.097}
-- `numbersign` # — {"xor": 0.159, "area": 0.152}
-- `copyright` © — {"xor": 0.159, "area": 0.158}
-- `uniFF54` ｔ — {"xor": 0.159, "area": 0.159}
-- `Nacute` Ń — {"xor": 0.158, "area": 0.158}
-- `uniFF03` ＃ — {"xor": 0.158, "area": 0.156}
-- `braceleft` { — {"xor": 0.157, "area": 0.157}
-- `uni00B9` ¹ — {"xor": 0.157, "area": 0.157}
-- `Ntilde` Ñ — {"xor": 0.157, "area": 0.157}
-- `uniFF0C` ， — {"xor": 0.157, "area": 0.157}
-- `braceright` } — {"xor": 0.156, "area": 0.156}
-- `guillemotright` » — {"xor": 0.156, "area": 0.152}
-- `uniFF46` ｆ — {"xor": 0.156, "area": 0.156}
-- `iacute` í — {"xor": 0.155, "area": 0.155}
-- `dollar` $ — {"xor": 0.154, "area": 0.152}
-- `itilde` ĩ — {"xor": 0.154, "area": 0.154}
-- `h` h — {"xor": 0.153, "area": 0.151}
-- `currency` ¤ — {"xor": 0.153, "area": 0.152}
-- `uni2042` ⁂ — {"xor": 0.153, "area": 0.152}
-- `hbar` ħ — {"xor": 0.153, "area": 0.153}
-- `aring` å — {"xor": 0.152, "area": 0.15}
+- [`uniFF0D` －](qa/gid09440.svg) — {"xor": 0.386, "area": 0.386}
+- [`hyphen` -­‑](qa/gid00014.svg) — {"xor": 0.382, "area": 0.382}
+- [`uniFF0B` ＋](qa/gid09438.svg) — {"xor": 0.253, "area": 0.253}
+- [`trademark` ™](qa/gid00273.svg) — {"xor": 0.22, "area": 0.165}
+- [`uniFF2A` Ｊ](qa/gid09469.svg) — {"xor": 0.213, "area": 0.213}
+- [`logicalnot` ¬](qa/gid00107.svg) — {"xor": 0.195, "area": 0.195}
+- [`four` 4](qa/gid00021.svg) — {"xor": 0.194, "area": 0.19}
+- [`uniFF14` ４](qa/gid09447.svg) — {"xor": 0.193, "area": 0.193}
+- [`amacron` ā](qa/gid00191.svg) — {"xor": 0.186, "area": 0.186}
+- [`eng` ŋ](qa/gid10367.svg) — {"xor": 0.186, "area": 0.186}
+- [`U` U](qa/gid00054.svg) — {"xor": 0.184, "area": 0.11}
+- [`Utilde` Ũ](qa/gid00214.svg) — {"xor": 0.183, "area": 0.122}
+- [`Uacute` Ú](qa/gid00152.svg) — {"xor": 0.179, "area": 0.114}
+- [`Ucircumflex` Û](qa/gid00153.svg) — {"xor": 0.178, "area": 0.115}
+- [`guilsinglleft` ‹](qa/gid00251.svg) — {"xor": 0.178, "area": 0.173}
+- [`plus` +](qa/gid00012.svg) — {"xor": 0.177, "area": 0.177}
+- [`Ugrave` Ù](qa/gid00151.svg) — {"xor": 0.177, "area": 0.111}
+- [`Ubreve` Ŭ](qa/gid00218.svg) — {"xor": 0.177, "area": 0.114}
+- [`registered` ®](qa/gid00108.svg) — {"xor": 0.175, "area": 0.172}
+- [`uniFF30` Ｐ](qa/gid09475.svg) — {"xor": 0.172, "area": 0.172}
+- [`guilsinglright` ›](qa/gid00252.svg) — {"xor": 0.171, "area": 0.171}
+- [`uniFF07` ＇](qa/gid09434.svg) — {"xor": 0.171, "area": 0.171}
+- [`uniFF28` Ｈ](qa/gid09467.svg) — {"xor": 0.171, "area": 0.171}
+- [`uni2035` ｀](qa/gid09491.svg) — {"xor": 0.171, "area": 0.171}
+- [`bracketleft` [](qa/gid00060.svg) — {"xor": 0.17, "area": 0.168}
+- [`Udieresis` Ü](qa/gid00154.svg) — {"xor": 0.169, "area": 0.107}
+- [`u` u](qa/gid00086.svg) — {"xor": 0.168, "area": 0.168}
+- [`uniFF26` Ｆ](qa/gid09465.svg) — {"xor": 0.168, "area": 0.168}
+- [`nacute` ń](qa/gid00205.svg) — {"xor": 0.167, "area": 0.165}
+- [`Eng` Ŋ](qa/gid10366.svg) — {"xor": 0.167, "area": 0.167}
+- [`r` r](qa/gid00083.svg) — {"xor": 0.166, "area": 0.166}
+- [`tbar` ŧ](qa/gid10369.svg) — {"xor": 0.166, "area": 0.163}
+- [`ucircumflex` û](qa/gid00185.svg) — {"xor": 0.165, "area": 0.165}
+- [`uniFF3D` ］](qa/gid09488.svg) — {"xor": 0.165, "area": 0.163}
+- [`quotesingle` '](qa/gid00008.svg) — {"xor": 0.164, "area": 0.164}
+- [`mu` µ](qa/gid00115.svg) — {"xor": 0.164, "area": 0.164}
+- [`ntilde` ñ](qa/gid00175.svg) — {"xor": 0.164, "area": 0.163}
+- [`ubreve` ŭ](qa/gid00219.svg) — {"xor": 0.164, "area": 0.164}
+- [`uniFF2E` Ｎ](qa/gid09473.svg) — {"xor": 0.164, "area": 0.164}
+- [`guillemotleft` «](qa/gid00106.svg) — {"xor": 0.163, "area": 0.158}
+- [`utilde` ũ](qa/gid00215.svg) — {"xor": 0.163, "area": 0.161}
+- [`ugrave` ù](qa/gid00183.svg) — {"xor": 0.162, "area": 0.162}
+- [`uacute` ú](qa/gid00184.svg) — {"xor": 0.162, "area": 0.162}
+- [`ncaron` ň](qa/gid00207.svg) — {"xor": 0.162, "area": 0.161}
+- [`emacron` ē](qa/gid00197.svg) — {"xor": 0.161, "area": 0.161}
+- [`N` N](qa/gid00047.svg) — {"xor": 0.16, "area": 0.16}
+- [`t` t](qa/gid00085.svg) — {"xor": 0.16, "area": 0.16}
+- [`Ncaron` Ň](qa/gid00206.svg) — {"xor": 0.16, "area": 0.16}
+- [`omacron` ō](qa/gid00209.svg) — {"xor": 0.16, "area": 0.16}
+- [`Umacron` Ū](qa/gid00216.svg) — {"xor": 0.16, "area": 0.097}
+- [`numbersign` #](qa/gid00004.svg) — {"xor": 0.159, "area": 0.152}
+- [`copyright` ©](qa/gid00104.svg) — {"xor": 0.159, "area": 0.158}
+- [`uniFF54` ｔ](qa/gid09511.svg) — {"xor": 0.159, "area": 0.159}
+- [`Nacute` Ń](qa/gid00204.svg) — {"xor": 0.158, "area": 0.158}
+- [`uniFF03` ＃](qa/gid09430.svg) — {"xor": 0.158, "area": 0.156}
+- [`braceleft` {](qa/gid00092.svg) — {"xor": 0.157, "area": 0.157}
+- [`uni00B9` ¹](qa/gid00119.svg) — {"xor": 0.157, "area": 0.157}
+- [`Ntilde` Ñ](qa/gid00143.svg) — {"xor": 0.157, "area": 0.157}
+- [`uniFF0C` ，](qa/gid09439.svg) — {"xor": 0.157, "area": 0.157}
+- [`braceright` }](qa/gid00094.svg) — {"xor": 0.156, "area": 0.156}
+- [`guillemotright` »](qa/gid00121.svg) — {"xor": 0.156, "area": 0.152}
+- [`uniFF46` ｆ](qa/gid09497.svg) — {"xor": 0.156, "area": 0.156}
+- [`iacute` í](qa/gid00171.svg) — {"xor": 0.155, "area": 0.155}
+- [`dollar` $](qa/gid00005.svg) — {"xor": 0.154, "area": 0.152}
+- [`itilde` ĩ](qa/gid00201.svg) — {"xor": 0.154, "area": 0.154}
+- [`h` h](qa/gid00073.svg) — {"xor": 0.153, "area": 0.151}
+- [`currency` ¤](qa/gid00099.svg) — {"xor": 0.153, "area": 0.152}
+- [`uni2042` ⁂](qa/gid00255.svg) — {"xor": 0.153, "area": 0.152}
+- [`hbar` ħ](qa/gid10358.svg) — {"xor": 0.153, "area": 0.153}
+- [`aring` å](qa/gid00163.svg) — {"xor": 0.152, "area": 0.15}
 - `igrave` ì — {"xor": 0.152, "area": 0.152}
 - `uniFF02` ＂ — {"xor": 0.152, "area": 0.152}
 - `udieresis` ü — {"xor": 0.151, "area": 0.151}
@@ -102,6 +102,7 @@ Glyphs checked: 10374 · flagged: 770
 - `Lslash` Ł — {"xor": 0.145, "area": 0.145}
 - `threequarters` ¾ — {"xor": 0.144, "area": 0.141}
 - `umacron` ū — {"xor": 0.144, "area": 0.144}
+- `uniFB00` ﬀ — {"xor": 0.144, "area": 0.144}
 - `cent` ¢ — {"xor": 0.143, "area": 0.139}
 - `uni301C` ～ — {"xor": 0.143, "area": 0.143}
 - `uniFF05` ％ — {"xor": 0.143, "area": 0.143}
@@ -412,4 +413,3 @@ Glyphs checked: 10374 · flagged: 770
 - `uni6075` 恵 — {"bbox": 13.0}
 - `uni6089` 悉 — {"bbox": 13.0}
 - `uni60A3` 患 — {"bbox": 13.0}
-- `uni60AA` 悪 — {"bbox": 13.0}

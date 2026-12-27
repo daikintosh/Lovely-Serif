@@ -1,0 +1,11 @@
+{
+  "name": "lovely-serif-specimen",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/dev/mobile_check.js",
+    "screenshots": "node scripts/dev/doc_screenshots.js"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}

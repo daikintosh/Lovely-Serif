@@ -6,7 +6,7 @@
   font-style: normal;
   font-display: swap;
 }
-/* Lighter option: load only the standard subset (Latin, kana, punctuation, JIS level-1 kanji) */
+/* Opt in to the smaller subset. Unsupported characters fall back to system fonts. */
 @font-face {
   font-family: "Lovely Serif Std";
   src: url("LovelySerif-Regular-std.woff2") format("woff2");
@@ -14,4 +14,5 @@
   font-style: normal;
   font-display: swap;
 }
-html { font-family: "Lovely Serif", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.lovely-serif { font-family: "Lovely Serif", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.lovely-serif-std { font-family: "Lovely Serif Std", "Hiragino Mincho ProN", "Yu Mincho", serif; }

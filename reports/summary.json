@@ -1,7 +1,7 @@
 {
  "by_category": {
-  "other": 68,
-  "latin": 235,
+  "other": 63,
+  "latin": 240,
   "latin-noto": 165,
   "symbol": 1340,
   "box": 160,
@@ -11,12 +11,13 @@
   "kana": 458
  },
  "modified_by_category": {
-  "latin": 234,
+  "latin": 239,
   "latin-noto": 150,
   "kanji": 7716,
   "punct": 117,
   "latin-fw": 94,
-  "kana": 453
+  "kana": 453,
+  "symbol": 2
  },
  "hand_edited": [
   "i",
@@ -34,11 +35,21 @@
   "uni6587",
   "uni6C38",
   "uni7F8E",
+  "uniFB01",
+  "uniFB02",
+  "uniFB03",
+  "uniFB04",
   "uniFF49",
   "uniFF4B",
   "uniFF4C",
   "uniFF4D",
-  "uniFF4E"
+  "uniFF4E",
+  "uni3042.vert",
+  "uni304B.vert",
+  "uni3059.vert",
+  "uni306E.vert",
+  "uni306F.vert",
+  "uni308A.vert"
  ],
  "total": 10374
 }

@@ -1,24 +1,38 @@
-// Regenerate docs/screenshots/{preview-top,chromium-mixed-vertical}.png from the built font.
+// README artwork and rendering proofs come from the actual WOFF2 in the specimen.
+'use strict';
 const { chromium } = require('playwright');
-const path = require('path');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '../..');
+const dest = path.join(root, 'docs/screenshots');
+fs.mkdirSync(dest, { recursive: true });
+
 (async () => {
-  const root = path.resolve(__dirname, '../..');
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.5 });
-  await page.goto('file://' + root + '/preview/index.html', { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400);
-  await page.screenshot({ path: root + '/docs/screenshots/preview-top.png', clip: { x: 0, y: 0, width: 1200, height: 900 } });
-  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><style>
-  @font-face{font-family:"LS";src:url("file://${root}/fonts/LovelySerif-Regular.woff2")}
-  body{font-family:"LS",serif;margin:28px;background:#fff;color:#1a1a1a}h1{font-weight:normal;font-size:56px;margin:0 0 8px}
-  .p{font-size:20px;line-height:1.9;max-width:860px}.row{display:flex;gap:36px;margin-top:18px}.v{writing-mode:vertical-rl;height:430px;font-size:21px;line-height:2.1}
-  .small{font-size:13px;line-height:1.8;max-width:860px;color:#333}</style><body>
-  <h1>Lovely Serif　文字から、美しさを。</h1>
-  <div class="p">日常の文章を、もっと美しく、やさしく。静かで、上品で、読むほどに心地よい新しい明朝体です。A refined serif typeface for a more beautiful world — designed for Japanese, with harmony in English.</div>
-  <div class="small">常用漢字：憂鬱な薔薇の檸檬、𠮟る・剝がす・頰・塡める。ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ！？「」『』【】〒※〜…・ ①②③ ㈱ ℃ ← → ○●◎</div>
-  <div class="row"><div class="v">縦書きのテスト。「ことばが、日常をやさしくする。」——二〇二六年、Lovely Serif（ラブリーセリフ）。</div>
-  <div class="v" style="font-feature-settings:'vpal' 1">縦書き（vpal）『季節の移ろい』——春夏秋冬、ゆらぎ…。ABC 123</div></div></body></html>`;
-  await page.setContent(html, { waitUntil: 'networkidle' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400);
-  await page.screenshot({ path: root + '/docs/screenshots/chromium-mixed-vertical.png', fullPage: true });
-  await browser.close();
-})();
+  try {
+    for (const lang of ['ja', 'en']) {
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.5,
+        colorScheme: 'light', locale: lang,
+      });
+      await page.goto(pathToFileURL(path.join(root, 'preview/index.html')).href);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      assert.equal(await page.locator('#error').isVisible(), false);
+      const hero = await page.locator('.hero').boundingBox();
+      assert.ok(hero);
+      await page.screenshot({ clip: { x: 0, y: 0, width: 1280, height: Math.ceil(hero.y + hero.height) },
+        path: path.join(dest, 'preview-' + lang + '.png') });
+      if (lang === 'ja') {
+        await page.locator('#read').screenshot({ path: path.join(dest, 'mixed-vertical.png') });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator('#theme').click();
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.screenshot({ path: path.join(dest, 'phone-dark.png') });
+      }
+      await page.close();
+    }
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

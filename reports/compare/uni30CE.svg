@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni30CE ノ · smooth_joins(3) soften_corners(4)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M149 4 166 -20C441 123 603 320 720 557C737 592 760 595 760 617C760 645 706 691 664 702C642 707 619 709 596 708L591 688C638 668 657 654 657 630C657 616 652 595 640 568C573 412 411 177 149 4Z" fill="#777" stroke="none"/>
@@ -27,5 +28,5 @@
 <circle cx="657.0" cy="630.0" r="6.666666666666667" fill="#e33"/>
 <circle cx="640.0" cy="568.0" r="6.666666666666667" fill="#e33"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni30CE ノ · smooth_joins(3) soften_corners(4)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni30CE · overlay</text>
 </svg>

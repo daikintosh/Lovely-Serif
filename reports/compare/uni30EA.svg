@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni30EA リ · smooth_joins(6) soften_corners(6)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M346 -34 359 -56C585 29 700 173 711 405C714 467 718 568 720 627C722 659 739 665 739 686C739 707 673 746 635 746C617 746 589 737 567 727L568 707C594 704 617 700 628 694C646 684 648 670 650 653C654 584 652 499 647 408C635 203 541 69 346 -34ZM351 217C369 217 383 229 383 267C383 308 381 528 384 571C387 608 399 618 399 637C399 662 338 698 301 698C285 698 263 693 244 687V667C265 663 281 660 297 653C313 646 314 638 316 614C320 577 322 479 322 433C320 351 312 312 312 285C312 248 329 217 351 217Z" fill="#777" stroke="none"/>
@@ -42,5 +43,5 @@
 <circle cx="322.0" cy="433.0" r="6.666666666666667" fill="#e33"/>
 <circle cx="312.0" cy="285.0" r="6.666666666666667" fill="#e33"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni30EA リ · smooth_joins(6) soften_corners(6)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni30EA · overlay</text>
 </svg>

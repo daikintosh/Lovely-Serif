@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni306E の · edit: tail-14 hand_edit smooth_joins(3) soften_corners(4)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M462 19 466 -4C793 17 897 187 897 353C897 560 738 695 532 695C425 695 322 661 240 588C155 512 107 408 107 307C107 184 177 78 244 78C346 78 462 272 504 392C524 449 535 505 535 553C535 592 515 627 492 659L528 661C693 661 825 547 825 369C825 188 707 62 462 19ZM455 653C472 623 483 597 483 561C483 516 466 455 447 407C406 312 314 154 248 154C207 154 163 227 163 323C163 411 202 492 266 554C317 604 385 639 455 653Z" fill="#777" stroke="none"/>
@@ -36,5 +37,5 @@
 <circle cx="163.0" cy="323.0" r="6.666666666666667" fill="#e33"/>
 <circle cx="266.0" cy="554.0" r="6.666666666666667" fill="#e33"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni306E の · edit: tail-14 hand_edit smooth_joins(3) soften_corners(4)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni306E · overlay</text>
 </svg>

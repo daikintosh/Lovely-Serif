@@ -7,12 +7,87 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  portable:
+  fonts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p test_portability.py -v
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install locked tools
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+          .venv/bin/python -m pip check
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Check committed binaries, source archive and preview
+        run: |
+          python -W error::ResourceWarning -m unittest discover -s tests -v
+          python scripts/check_master.py
+      - name: Verify and independently rebuild
+        run: |
+          python -c 'from lovelyserif.sources import fetch; fetch("sources/upstream")'
+          python scripts/verify.py
+          python scripts/build.py
+          python scripts/check_master.py
+          python scripts/make_webfonts.py
+          python scripts/make_preview.py
+          git diff --exit-code --stat -- fonts/ preview/ reports/compare/ reports/summary.json reports/coverage.md
+      - name: Check every outline
+        run: |
+          python scripts/qa.py
+          git diff --exit-code --stat -- reports/qa/ reports/qa.json reports/qa.md
+          python -m unittest discover -s tests -p test_portability.py -v
+  specimen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the bilingual web and offline specimens
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+          .venv/bin/python scripts/make_preview.py --standalone
+          npm ci --ignore-scripts --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium webkit
+          npm test
+  next:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        working-directory: examples/next
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compile the local-font example
+        run: |
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high
+          npm run build
+          cmp app/LovelySerif-Regular.woff2 ../../fonts/LovelySerif-Regular.woff2
+          cmp public/LICENSE ../../LICENSE
+          find .next/static -type f -name '*.woff2' -exec sha256sum {} + | grep "$(sha256sum app/LovelySerif-Regular.woff2 | cut -d' ' -f1)"

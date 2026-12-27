@@ -1,0 +1,116 @@
+// Compile on macOS with Clang and CoreText, CoreGraphics and CoreFoundation.
+// Read each supplied file directly. No system or session font registration.
+#include <CoreFoundation/CoreFoundation.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <CoreText/CoreText.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define REQUIRE(test) do { if (!(test)) { \
+    fprintf(stderr, "Failed on line %d: %s\n", __LINE__, #test); exit(1); } } while (0)
+
+static CFStringRef utf8(const char *in) {
+    CFStringRef str = CFStringCreateWithCString(NULL, in, kCFStringEncodingUTF8);
+    REQUIRE(str);
+    return str;
+}
+
+static CFIndex shape(CTFontRef font, const char *text, bool vertical, int ligatures,
+                     CGGlyph *first) {
+    CFStringRef string = utf8(text);
+    CFNumberRef liga = CFNumberCreate(NULL, kCFNumberIntType, &ligatures);
+    const void *keys[] = {kCTFontAttributeName, kCTVerticalFormsAttributeName, kCTLigatureAttributeName};
+    const void *values[] = {font, vertical ? kCFBooleanTrue : kCFBooleanFalse, liga};
+    CFDictionaryRef attributes = CFDictionaryCreate(NULL, keys, values, 3,
+        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFAttributedStringRef attributed = CFAttributedStringCreate(NULL, string, attributes);
+    CTLineRef line = CTLineCreateWithAttributedString(attributed);
+    REQUIRE(line);
+    CFArrayRef runs = CTLineGetGlyphRuns(line);
+    CFIndex count = CTLineGetGlyphCount(line);
+    REQUIRE(count > 0);
+    for (CFIndex i = 0; i < CFArrayGetCount(runs); ++i) {
+        CTRunRef run = CFArrayGetValueAtIndex(runs, i);
+        CTFontRef used = CFDictionaryGetValue(CTRunGetAttributes(run), kCTFontAttributeName);
+        CFStringRef name = CTFontCopyPostScriptName(used);
+        REQUIRE(CFEqual(name, CFSTR("LovelySerif-Regular")));
+        CFRelease(name);
+        CGGlyph glyphs[128];
+        CFIndex n = CTRunGetGlyphCount(run);
+        REQUIRE(n > 0 && n <= 128);
+        CTRunGetGlyphs(run, CFRangeMake(0, n), glyphs);
+        for (CFIndex j = 0; j < n; ++j) REQUIRE(glyphs[j]);
+        if (!i && first) *first = glyphs[0];
+    }
+    CFRelease(line); CFRelease(attributed); CFRelease(attributes); CFRelease(liga); CFRelease(string);
+    return count;
+}
+
+static void raster(CTFontRef font, int size) {
+    CTFontRef face = CTFontCreateCopyWithAttributes(font, size, NULL, NULL);
+    CFStringRef chars = CFSTR("永美あのりはかすがぱシツソン鬱響識LovelySerifIl1O0Ōō");
+    unsigned char pixels[96*96];
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceGray();
+    CGContextRef ctx = CGBitmapContextCreate(pixels, 96, 96, 8, 96, space, kCGImageAlphaNone);
+    REQUIRE(ctx);
+    CGContextSetGrayFillColor(ctx, 1, 1);
+    for (CFIndex j = 0; j < CFStringGetLength(chars); ++j) {
+        UniChar ch = CFStringGetCharacterAtIndex(chars, j);
+        CGGlyph glyph;
+        REQUIRE(CTFontGetGlyphsForCharacters(face, &ch, &glyph, 1) && glyph);
+        CGPathRef path = CTFontCreatePathForGlyph(face, glyph, NULL);
+        REQUIRE(path && !CGPathIsEmpty(path));
+        CGPathRelease(path);
+        memset(pixels, 0, sizeof pixels);
+        CGPoint point = CGPointMake(16, 25);
+        CTFontDrawGlyphs(face, &glyph, &point, 1, ctx);
+        CGContextFlush(ctx);
+        unsigned ink = 0;
+        for (size_t i = 0; i < sizeof pixels; ++i) ink += pixels[i];
+        REQUIRE(ink > 0);
+    }
+    CGContextRelease(ctx); CGColorSpaceRelease(space); CFRelease(face);
+}
+
+static void verify(const char *file) {
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)file, strlen(file), false);
+    REQUIRE(url);
+    CFArrayRef descriptors = CTFontManagerCreateFontDescriptorsFromURL(url);
+    REQUIRE(descriptors && CFArrayGetCount(descriptors) == 1);
+    CGDataProviderRef data = CGDataProviderCreateWithURL(url);
+    REQUIRE(data);
+    CGFontRef cg = CGFontCreateWithDataProvider(data);
+    REQUIRE(cg);
+    CTFontRef font = CTFontCreateWithGraphicsFont(cg, 48, NULL, NULL);
+    REQUIRE(font);
+    CFStringRef name = CTFontCopyPostScriptName(font);
+    REQUIRE(CFEqual(name, CFSTR("LovelySerif-Regular")));
+    REQUIRE(CTFontGetUnitsPerEm(font) == 1000);
+    REQUIRE(CTFontGetGlyphCount(font) == 10374);
+    REQUIRE(shape(font, "ffi", false, 1, NULL) == 1);
+    REQUIRE(shape(font, "ffi", false, 0, NULL) == 3);
+    const char *kana[] = {"あ", "の", "り", "は", "か", "す", "。", "「", "ー"};
+    for (size_t i = 0; i < sizeof kana / sizeof *kana; ++i) {
+        CGGlyph h = 0, v = 0;
+        shape(font, kana[i], false, 1, &h);
+        shape(font, kana[i], true, 1, &v);
+        if (h == v) fprintf(stderr, "No vertical alternate for %s (gid %d)\n", kana[i], h);
+        REQUIRE(h != v);
+    }
+    shape(font, "雨があがると、かすかな光がさした。𠮟剝頰塡 Tōkyō → Ōsaka", false, 1, NULL);
+    shape(font, "「パーティー」きゃっぷ、がぱ。", true, 1, NULL);
+    const int sizes[] = {12, 15, 16, 48};
+    for (size_t i = 0; i < sizeof sizes / sizeof *sizes; ++i) raster(font, sizes[i]);
+    printf("PASS %s | %ld glyphs | liga, vertical, mixed text, 12/15/16/48 px\n",
+           file, (long)CTFontGetGlyphCount(font));
+    CFRelease(name); CFRelease(font); CGFontRelease(cg); CGDataProviderRelease(data);
+    CFRelease(descriptors); CFRelease(url);
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) return 2;
+    for (int i = 1; i < argc; ++i) verify(argv[i]);
+    return 0;
+}

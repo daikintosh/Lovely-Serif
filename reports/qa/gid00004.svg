@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="684" height="276" viewBox="0 0 684 276" style="background:#fff">
+<title>numbersign {&quot;xor&quot;: 0.159, &quot;area&quot;: 0.152}</title>
 <g transform="translate(4,215.6)"><g transform="scale(0.22,-0.22)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="4.545454545454546"/>
 <path d="M509.765625 758.7890625H453.125L407.2265625 531.25H272.4609375L319.3359375 758.7890625H260.7421875L212.890625 531.25H76.171875L68.359375 493.1640625H205.078125L162.109375 287.109375H37.109375L28.3203125 250.0H155.2734375L103.515625 7.8125H164.0625L213.8671875 250.0H350.5859375L301.7578125 7.8125H360.3515625L408.203125 250.0H539.0625L548.828125 287.109375H416.015625L457.03125 493.1640625H580.078125L586.9140625 531.25H463.8671875ZM221.6796875 287.109375 263.671875 493.1640625H400.390625L358.3984375 287.109375Z" fill="#777" stroke="none"/>
@@ -78,5 +79,5 @@
 <circle cx="356.0" cy="290.0" r="9.090909090909092" fill="#e33"/>
 <circle cx="233.0" cy="290.0" r="9.090909090909092" fill="#e33"/>
 </g></g>
-<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">numbersign {"xor": 0.159, "area": 0.152}</text>
+<text x="462" y="16" font-family="sans-serif" font-size="13" fill="#555">numbersign · overlay</text>
 </svg>

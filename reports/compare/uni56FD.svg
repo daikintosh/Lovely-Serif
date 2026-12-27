@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="924" height="366" viewBox="0 0 924 366" style="background:#fff">
+<title>uni56FD 国 · soften_corners(40)</title>
 <g transform="translate(4,286.0)"><g transform="scale(0.3,-0.3)">
 <line x1="0" y1="0" x2="1000" y2="0" stroke="#ccc" stroke-width="3.3333333333333335"/>
 <path d="M591 364 580 357C612 324 650 269 659 227C714 185 765 300 591 364ZM272 419 280 389H463V167H211L219 138H777C791 138 800 143 803 154C772 183 724 222 724 222L680 167H525V389H725C739 389 748 394 751 405C722 434 675 471 675 471L634 419H525V598H753C766 598 775 603 778 614C748 643 699 682 699 682L656 628H232L240 598H463V419ZM99 778V-78H111C140 -78 164 -61 164 -51V-7H835V-73H844C868 -73 900 -54 901 -47V736C920 740 937 748 944 757L862 821L825 778H171L99 813ZM835 23H164V749H835Z" fill="#777" stroke="none"/>
@@ -102,5 +103,5 @@
 <circle cx="825.0" cy="749.0" r="6.666666666666667" fill="#27c"/>
 <circle cx="835.0" cy="739.0" r="6.666666666666667" fill="#27c"/>
 </g></g>
-<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni56FD 国 · soften_corners(40)</text>
+<text x="622" y="16" font-family="sans-serif" font-size="13" fill="#555">uni56FD · overlay</text>
 </svg>
