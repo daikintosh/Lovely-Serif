@@ -1,0 +1,36 @@
+name: 表示・導入の不具合 / Font or installation issue
+description: 普通の不具合をご報告ください。Report a non-sensitive problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここは公開されます。個人情報・セキュリティに関する詳細は記載しないでください。
+        This form is public. Omit personal data and security details. See [SECURITY.md](https://github.com/daikintosh/Lovely-Serif/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: バージョンと形式 / Version and format
+      placeholder: v0.2.0 · OTF, TTF, WOFF2 Full, WOFF2 Std, …
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS とアプリ / OS and app
+      placeholder: macOS · Safari · 16 px
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: 短い例と再現手順 / Short example and steps
+      description: 縦書き・横書き、文字サイズも分かれば添えてください。Include writing direction and size if known.
+      placeholder: あの坂の向こうに、海が見える。Tōkyō → Ōsaka
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期待した結果と実際の表示 / Expected and actual results
+    validations:
+      required: true

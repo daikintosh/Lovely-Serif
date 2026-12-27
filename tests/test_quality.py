@@ -64,6 +64,7 @@ class ReleaseFonts(unittest.TestCase):
                     self.assertEqual(set(self.fonts[FILES[0]].getBestCmap()), codes)
                 else:
                     self.assertTrue(codes < set(self.fonts[FILES[0]].getBestCmap()))
+                    self.assertEqual(len(codes & set(map(ord, family))), 566)
 
     def test_layout_and_component_carets(self):
         for file, f in self.fonts.items():

@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.0](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0) · 2026-12-28 JST
+
+### 日本語
+
+Lovely Serif Regular 400 を初めて GitHub Releases で配布します。従来の開発版と同じファミリー名です。更新時は旧版の控えを取り、OTF と TTF の重複を避けてください。
+
+- 「か」「す」の払いと、縦組みの「あ・の・り・は・か・す」を調整。英字 `i l m n k` と全角版のセリフを整え、`ff fi fl ffi ffl` の合字を作り直しました。`fl` と `ffl` は詰まりを防ぐため、通常の並びより 1,000 分の 10 em 広くなります。
+- 軽量版の長音付き英字と記号を拡充し、`Tōkyō → Ōsaka` が同じ書体で表示できます。常用漢字と人名用漢字の収録範囲を別々に確認します。
+- 大小文字を区別しない環境で検査画像が衝突する問題、書体内の版番号、配布元 URL と著作権表示を修正しました。
+- オフラインで試せる日英見本、HTML と Next.js の例、編集用マスター、配布物のチェックサム、複数環境での自動検査を追加しました。
+
+### English
+
+This is the first GitHub Release of Regular 400. It keeps the development builds’ family name. Back up an older copy and install one desktop format only.
+
+- Refined か and す, six vertical kana, and the serifs on `i l m n k` and their fullwidth counterparts. Rebuilt five Latin ligatures. `fl` and `ffl` gain 0.01 em over the unjoined letters to keep their strokes clear.
+- Extended the smaller web font to cover macrons and common symbols, including `Tōkyō → Ōsaka`. Checked the two kanji lists separately.
+- Fixed proof filenames on case-insensitive volumes, font versions, project URLs and upstream copyright notices.
+- Added an offline bilingual specimen, HTML and Next.js examples, editable master download, checksums and cross-platform test jobs.
+
+[検証結果と制限 / Test results and limitations](docs/QUALITY.md)
+
 ## 0.1.1 (2026-11-02)
 
 Removed

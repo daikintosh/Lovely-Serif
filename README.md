@@ -1,130 +1,89 @@
-# Lovely Serif（ラブリーセリフ）
+# Lovely Serif　ラブリーセリフ
 
-**文字から、美しさを。** — 日本語と英語のための、やわらかな明朝体。
+**日本語**　·　[English](README.en.md)　　Regular 400　·　[v0.2.0](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[SIL OFL 1.1](LICENSE)
 
-Lovely Serif は、実際にインストール・配布・Web 利用できる独自フォントです。
-ラテン文字は **Nanum Myeongjo**、日本語は **Noto Serif JP** を元に、アウトラインそのものを編集して作っています
-（角の丸め・筆の抜きのような終端・ウロコの丸み・日英の黒さの統一・代表文字の手作業編集）。
-単なるフォント結合や名前の変更ではありません。
+日本語と英語のための、やわらかな明朝体です。かなの細い払いと、英字の足もとに残る小さな丸み。ひとつの段落に二つの言葉が並んでも、目が自然に次の行に移るように整えました。
 
-| ファイル | 用途 |
-|---|---|
-| `fonts/LovelySerif-Regular.otf` | macOS / Windows / Adobe アプリ向け（CFF アウトライン、グリフ名あり） |
-| `fonts/LovelySerif-Regular.ttf` | TrueType 版（Web / Font Book どちらでも可） |
-| `fonts/LovelySerif-Regular.woff2` | Web フォント（全収録文字、約 2.1 MB） |
-| `fonts/LovelySerif-Regular-std.woff2` | Web 用軽量サブセット（ラテン・かな・記号・JIS 第1水準＋常用漢字、約 1 MB） |
-| `fonts/lovely-serif.css` | そのまま使える `@font-face` |
-| `preview/index.html` | タイプテスター付きプレビューサイト（自由に入力して確認できます） |
-| `sources/LovelySerif-Regular.ufo.zip` | 編集済みマスター（UFO 形式、Glyphs / RoboFont / FontForge で開けます） |
-| `reports/` | 検証結果・グリフ状態一覧・Before/After 比較 |
+**[試し書きする](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)**　·　[PC 用](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip)　·　[Web 用](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip)　·　[編集用データ](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip)
 
-> 開発を引き継ぐ人・エージェントは [AGENTS.md](AGENTS.md) を先に読んでください（状態・未完了事項・ハマりどころをまとめてあります）。
+[![Lovely Serif。生成りの紙に「文字から、美しさを。」と大きな朱色の「永」](docs/screenshots/preview-ja.png)](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)
 
-## プレビュー
+## 目的に合わせてダウンロード
 
-`preview/index.html` をブラウザで開くと、実際の Lovely Serif（woff2）で自由に文字を入力して確認できます
-（縦書き・palt・Noto Serif JP との比較トグル付き）。GitHub Pages を有効にすると `/preview/` で公開できます。
+| やりたいこと | ファイル | 中身 |
+|---|---|---|
+| 自分の文章で試す | [見本を保存](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html) · 4.25 MB | ブラウザで開ける単体の HTML。インストール不要 |
+| Mac や Windows で使う | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip) · 6.41 MB | OTF・TTF と導入ガイド |
+| サイトやアプリに組み込む | [Web](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip) · 3.10 MB | 通常版・軽量版の WOFF2、CSS、HTML、Next.js の例 |
+| 字形を編集する | [Source](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip) · 20.41 MB | UFO 3 マスターと再ビルド手順 |
 
-## 自分のサイトで使う
+見本を保存して開くと、横書きと縦書き、明るい背景と暗い背景、通常版と軽量版を切り替えられます。入力した文章はブラウザの中で処理されます。収録されていない文字もその場で確認できます。
 
-```css
-@font-face {
-  font-family: "Lovely Serif";
-  src: url("/fonts/LovelySerif-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-html, body { font-family: "Lovely Serif", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif; }
-.tate { writing-mode: vertical-rl; }              /* 縦書き */
-.palt { font-feature-settings: "palt" 1; }        /* 詰め組み */
+[全ファイルと更新情報](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[照合用の SHA-256](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/SHA256SUMS.txt)　·　[ファイルの確認方法](SECURITY.md)
+
+## PC に入れる
+
+1. Desktop を展開し、**OTF か TTF の片方だけ**を選びます。迷ったら OTF から。古い版があれば、控えを取って重複を避けてください。
+2. Mac ではファイルをダブルクリックし、Font Book のプレビューと検証結果を確認してインストールします。Windows ではファイルを右クリックして「インストール」を選びます。
+3. 使いたいアプリを開き直し、書体一覧から「Lovely Serif」または「ラブリーセリフ」を選びます。太さは Regular（400）のみです。
+
+## Web で使う
+
+Web を展開し、`fonts/` と `LICENSE`、`licenses/` をサイトの HTML と同じ階層に置きます。以下の `link` を `head` 内に、`p` を `body` 内に入れます。
+
+```html
+<link rel="stylesheet" href="./fonts/lovely-serif.css">
 ```
 
-`fonts/LovelySerif-Regular.woff2`（と必要なら `-std.woff2`）をサイトに置くだけです。
-macOS では `LovelySerif-Regular.otf` をダブルクリック → Font Book で「インストール」。
-Font Book には「Lovely Serif」（日本語環境では「ラブリーセリフ」）として表示されます。
-
-## デザイン
-
-* **ベース**：ラテン = Nanum Myeongjo Regular（1024 → 1000 upm に縮小、重なり除去）／日本語 = Noto Serif JP Regular。
-  計測の結果、Nanum の縦画 60–65 unit に対し漢字の縦画は 67–68 unit。ラテンは全体を +3 unit 太らせて黒さを揃えました
-  （Noto 自身のラテンは 82–89 unit で重すぎるため不採用）。
-* **角の丸め**（`lovelyserif/filters.py: soften_corners`）：すべての鋭角コーナーに小さなフィレットを入れます。
-  凸（画の終端・ウロコ）は半径 30、凹（画の交差）は半径 10、鋭い先端（ハライ）は 18 unit のトリムで「丸ゴシック」にならない範囲で柔らかく。
-  かなは 28 / 9 / 18、ラテンは 14 / 7 / 9（ウェイトに応じて自動的に縮小）。
-* **接線の平滑化**（`smooth_joins`）：かなの筆の入り・抜きにある小さな折れ（22° 以下）を G1 連続にし、曲線をなめらかに。
-* **手作業編集**（`lovelyserif/edits.py`）：永・美・文（ハライの伸長とテーパー、点の形、ウロコの丸み）、字、
-  あ・の・り・は・か・す（終筆を筆の抜きのように伸ばす）、m・n・i・l・k（右足のセリフに繊細な上向きの払い）。
-* **全角英数**（Ａ–ｚ）：Nanum のラテンを全角ボディに中央配置して合成（Noto の全角英数は不採用）。
-* **メトリクス**：縦方向のメトリクスは Noto Serif JP と同一（typo 880/−120、hhea 1151/−286）。
-  Noto Serif JP を使っているページをそのまま置き換えても行送りが変わりません。縦書き（vert/vrt2/vpal/vkrn/vhal）、
-  palt/halt、fwid/hwid/pwid、locl/ccmp/liga を保持。ラテンのカーニングは Nanum の 55 ペアを移植。
-
-Before/After は `reports/compare.html`（SVG、節点表示付き）とプレビューサイトの「Before / After」で確認できます。
-
-## 収録文字（v0.1）
-
-| セット | 収録 |
-|---|---|
-| ASCII / Latin-1 | 全て（アクセント付きは Nanum の基本字から合成） |
-| Latin Extended-A | Ā ā Ē ē Ī ī Ō ō Ū ū Œ œ Ł ł ŋ ħ など一部 |
-| ひらがな・カタカナ・半角カナ・全角英数記号 | 全て（ただし ゑ・ヱ・ヹ・㋽ は意図的に除外） |
-| JIS X 0208 漢字（第1・第2水準） | 6,356 / 6,356 |
-| JIS X 0213 第1面の漢字（常用漢字 2,136 字と人名用漢字をすべて含む） | 7,615 / 7,615 |
-| 記号（①②③、㈱、℃、矢印、罫線、○●◎□■☆★ など） | Noto Serif JP の収録分 |
-
-合計 10,374 グリフ・10,130 文字。常用漢字 2,136 字の全収録は `data/joyo.txt` と照合して検証しています。詳細は `reports/coverage.md`、全グリフの状態（元フォント／適用した加工／手作業編集）は `reports/glyph_status.csv` と `reports/glyph_status.md`。
-
-## ビルド方法（再現可能）
-
-```bash
-pip install -r requirements.txt
-python scripts/build.py --fetch       # 元フォントを取得（SHA-256 検証）→ fonts/ sources/*.ufo reports/ を生成
-python scripts/make_webfonts.py       # Web 用サブセットと CSS
-python scripts/make_preview.py        # preview/index.html
-python scripts/verify.py              # fontTools / ots / HarfBuzz / FreeType / FontBakery → reports/verification.md
-python scripts/lab.py --set KANJI_PARAMS.r_convex=24   # 少数の文字でパラメータ試作（数秒）
-python -m unittest discover -s tests -v   # スモークテスト
+```html
+<p class="lovely-serif" lang="ja">雨あがりの空に、光が差した。</p>
+<p class="lovely-serif" lang="en">The first light after the rain.</p>
 ```
 
-FontForge は不要です（fontTools + skia-pathops だけで動きます）。
+| クラス | 容量 | 常用漢字 | 人名用漢字 | おすすめ |
+|---|---:|---:|---:|---|
+| `lovely-serif` | 2.18 MB | 2,136 / 2,136 | 863 / 863 | 本文・人名・地名 |
+| `lovely-serif-std` | 0.84 MB | 2,136 / 2,136 | 566 / 863 | 文字を確認できる見出し・短文 |
 
-パイプライン：`lovelyserif/build.py`
-1. Noto Serif JP を対象文字＋必要な OpenType 機能でサブセット（`fontTools.subset`、グリフ名を `uniXXXX` / `.vert` などに改名）
-2. Nanum Myeongjo のラテンを TrueType → 3次ベジェに変換、縮小、重なり除去
-3. 組み立て（ラテン置換、全角英数合成、Nanum のカーニング移植）
-4. デザインパス（手作業編集 → 接線平滑化 → 角の丸め → ラテンの太さ補正 → 整数化・縮退セグメント除去）
-5. OTF（CFF）／TTF（cu2qu で2次ベジェ化、`gasp`・`prep` 付き）／WOFF2／UFO を生成、GSUB/GPOS/GDEF/BASE/vmtx を移植
-6. レポート生成
+縦組みには `writing-mode: vertical-rl` を加えます。書体を自分のサイトから配信できるので、外部のフォントサービスは不要です。
 
-## 品質検証
+**[HTML の最小例](examples/html/index.html)** はそのまま開けます。ローカルファイルの読み込みに制限がある場合は、Web の展開先で `python3 -m http.server 8080 --bind 127.0.0.1` を実行し、`http://127.0.0.1:8080/examples/html/` を開いてください。
 
-* 輪郭 QA（`scripts/qa.py`）：全 10,374 グリフを元フォントと比較。自己交差・縮退セグメント・輪郭の向き・消失は 0 件。丸めで自己交差しそうな字は自動で半径を下げて再処理します。
-* 字間：Latin 2,500 ペアで元の Nanum に無い衝突は 0 件。
-* TTF と OTF の形状一致（cu2qu 誤差 1 unit 以内）。
-* 常用漢字 2,136 字：フル版・軽量版（-std）とも全収録。
+**[Next.js の例](examples/next/app/layout.js)** は `next/font/local` を使います。Node.js 24 と npm を用意し、展開先で次を実行してください。起動先は `http://127.0.0.1:3000/` です。サンプルは親フォルダのフォントとライセンスを自動でコピーします。
 
-`reports/verification.md` を参照。
+```sh
+cd examples/next
+npm ci --ignore-scripts
+npm run dev
+```
 
-* fontTools：全テーブルの読込・再コンパイル OK
-* OpenType Sanitizer（ots）：OTF / TTF / WOFF2 すべて clean
-* HarfBuzz：vert（縦組み字形）、palt、kern、fwid の動作確認
-* FreeType（PIL）／Chromium：横書き・縦書き・混植の表示確認（`docs/screenshots/`）
-* FontBakery universal profile：FAIL 0（WARN はファイルサイズ・post format 3・chws 未搭載など）
-* macOS Font Book 向けの名前・メタデータ（nameID 1/2/4/6、日本語ローカライズ名、fsType 0、OFL 表記）
+## 文字を組んでみる
 
-## 残る課題
+![窓辺の手紙。日本語と英語を横組みにし、右に縦書きの一節を添えた見本](docs/screenshots/mixed-vertical.png)
 
-* **ウェイト**：v0.1 は Regular のみ。Light / Medium / SemiBold / Bold は、Noto Serif JP の可変軸と Nanum Myeongjo Bold を元に別途設計予定（単純な太さ変更では完成扱いにしません）。
-* 中欧系のラテン（Č Š Ž Ő Ğ Ş など）は未収録。表示は CSS の次のフォントに回ります。
-* 「ゑ」「ヱ」「ヹ」「㋽」は意図的に収録していません（`lovelyserif/config.py` の `EXCLUDE_CODEPOINTS`）。
-* ヒンティング無し（macOS / iOS / Chrome / Safari は問題なし。Windows の小サイズではやや粗く見えることがあります）。
-* ラテンのカーニングは Nanum の 55 ペアのみ。
-* 手作業編集は代表文字のみ。その他はアルゴリズム（角の丸め・平滑化・太さ補正）による自動調整。一覧は `reports/glyph_status.md`。
-* IVS（異体字セレクタ）は未収録。
+「か」の点と「す」の結びは、細く抜けるところに少し余白を残しました。英語は `office` や `affluent` で続く文字を一つの形にまとめる合字を描き直し、周囲の小文字と線の太さをそろえました。
 
-## ライセンス
+[かなの払い](docs/design/01-kana-exits.png)　·　[横組みと縦組み](docs/design/02-kana-horizontal-vertical.png)　·　[英字の足もと](docs/design/03-latin-feet.png)　·　[合字と数字](docs/design/04-ligatures-il1-o0.png)　·　[スマートフォンの見本](docs/screenshots/phone-dark.png)
 
-Lovely Serif は [SIL Open Font License 1.1](LICENSE) で配布します。
-元フォントの著作権表示を保持しています（`licenses/OFL-NanumMyeongjo.txt`、`licenses/OFL-NotoSerifCJK.txt`）。
-Nanum / Noto / Source は Reserved Font Name のため、派生版の名称には使用していません。
+通常版は **10,135 文字、10,374 グリフ**。グリフには縦書き用の形や合字も含みます。JIS X 0208 の第1・第2水準漢字と JIS X 0213 第1面の漢字を収録しています。
+
+- 「ゑ・ヱ・ヹ・㋽」は意図的に収録していません。未収録の文字には、環境に応じて別の書体が使われます。
+- 異体字セレクタ（IVS）には未対応です。人名や印刷物では実際の字形を確認してください。欧文の対応範囲は英語を中心としています。
+- 編集には Source を展開し、`LovelySerif-Regular.ufo` のコピーを開きます。合字・縦書きなどの機能も含めた再生成には [v0.2.0 のコード](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.0) と[ビルド手順](docs/BUILD.md)を使います。
+
+## 品質とライセンス
+
+[収録文字](reports/coverage.md)　·　[検証結果と制限](docs/QUALITY.md)　·　[変更履歴](CHANGELOG.md)　·　[公開手順](docs/RELEASING.md)　·　[不具合の報告](https://github.com/daikintosh/Lovely-Serif/issues/new/choose)　·　[セキュリティ](SECURITY.md)
+
+日本語は Noto Serif JP、欧文は Nanum Myeongjo をもとに字形を調整しています。[SIL Open Font License 1.1](LICENSE) のもとで、個人・商用どちらにも利用できます。フォントを再配布する場合は、著作権表示と[元書体のライセンス](licenses/)を含めてください。フォント単体での販売はできません。
+
+## 作者 / Author
+
+平山大貴（Hirayama Daiki / HirayamaDaiki）
+
+AIやアプリをつくったり、カートに乗ったりしています。つくったものや日々考えたことは、個人ブログに書いています。
+
+I’m Daiki Hirayama. I build AI tools and apps, and I drive karts. I write about things I make and things I’ve been thinking about on my personal blog.
+
+- Blog: [平山大貴 | Hirayama Daiki](https://hirayamadaiki.com/)
+- X: [@daikintosh_10k](https://x.com/daikintosh_10k)

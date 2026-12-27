@@ -1,0 +1,138 @@
+name: Publish Lovely Serif
+on:
+  create:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact tag for the checked main commit, including v
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.repository == 'daikintosh/Lovely-Serif' &&
+      ((github.event_name == 'create' && github.event.ref_type == 'branch' && startsWith(github.ref, 'refs/heads/publish/v')) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      manifest: ${{ steps.check.outputs.manifest }}
+      notes: ${{ steps.check.outputs.notes }}
+    steps:
+      - name: Require the successful main push run on this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          run="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA"
+          test "$(gh api "$run" --jq '.workflow_runs[0].conclusion')" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify the requested version and reviewed manifests
+        id: check
+        env:
+          REQUEST: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(python -c 'import lovelyserif; print(lovelyserif.__version__)')"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == create ]]; then
+            test "$GITHUB_REF_NAME" = "publish/$tag"
+          else
+            test "$REQUEST" = "$tag"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "manifest=$(sha256sum release/SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "notes=$(sha256sum release/NOTES.md | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Test and package with read-only permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+          python -m pip check
+          python -W error::ResourceWarning -m unittest discover -s tests -v
+          python scripts/package_release.py --out dist/ship
+          (cd dist/ship && sha256sum --check --strict SHA256SUMS.txt)
+          cp release/NOTES.md dist/ship/NOTES.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-downloads
+          path: dist/ship/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-downloads
+          path: ship
+      - name: Publish only verified files to a new tag
+        working-directory: ship
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          EXPECTED: ${{ needs.verify.outputs.manifest }}
+          NOTES: ${{ needs.verify.outputs.notes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ && "$NOTES" =~ ^[0-9a-f]{64}$ ]]
+          echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check --strict -
+          echo "$NOTES  NOTES.md" | sha256sum --check --strict -
+          diff -u <(printf '%s\n' LovelySerif-{Desktop.zip,Source.zip,Specimen.html,Web.zip}) <(cut -c67- SHA256SUMS.txt)
+          sha256sum --check --strict SHA256SUMS.txt
+          test "$GITHUB_SHA" = "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq 'length')" = 0
+          releases=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<< "$releases"; then echo "Release already exists"; exit 1; fi
+          gh release create "$TAG" LovelySerif-Desktop.zip LovelySerif-Source.zip LovelySerif-Specimen.html LovelySerif-Web.zip SHA256SUMS.txt \
+            --repo "$GH_REPO" --target "$GITHUB_SHA" --title "Lovely Serif $TAG · Regular" --notes-file NOTES.md --latest
+          gh release view "$TAG" --repo "$GH_REPO" --json tagName,url,isDraft,assets --jq '{tagName,url,isDraft,files:[.assets[].name]}'
+  download:
+    needs: [verify, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+    steps:
+      - name: Verify the published downloads and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          EXPECTED: ${{ needs.verify.outputs.manifest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '[.draft, .prerelease, (.assets | length)] | @csv')" = "false,false,5"
+          gh release download "$TAG" --repo "$GH_REPO" --dir downloads
+          cd downloads
+          echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check --strict -
+          sha256sum --check --strict SHA256SUMS.txt
