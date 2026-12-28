@@ -1,25 +1,27 @@
 # Lovely Serif
 
-[日本語](README.md)　·　**English**　　Regular 400　·　[v0.2.0](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[SIL OFL 1.1](LICENSE)
+[日本語](README.md)　·　**English**　　Regular 400　·　[SIL OFL 1.1](LICENSE)
 
 A soft Mincho typeface for Japanese and English. Tapered kana strokes and gently curved Latin serifs give both scripts a similar rhythm, even when they share a line.
 
-**[Try your own text](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)**　·　[Desktop](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip)　·　[Web](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip)　·　[Editable source](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip)
+**[Try your own text](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html)**　·　[Desktop](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip)　·　[Web](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip)　·　[Editable source](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Source.zip)
 
-[![Lovely Serif with the character 永 in vermilion on warm white paper](docs/screenshots/preview-en.png)](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)
+[![Lovely Serif with the character 永 in vermilion on warm white paper](docs/screenshots/preview-en.png)](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html)
 
 ## Choose a download
 
+Each download gives you the latest stable version.
+
 | I want to… | Download | What's inside |
 |---|---|---|
-| Try the font | [Offline specimen](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html) · 4.25 MB | A self-contained HTML file. Save it and open it in a browser. |
-| Install it on a Mac or PC | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip) · 6.41 MB | OTF, TTF and installation instructions |
-| Build a site or app | [Web](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip) · 3.10 MB | Full and Std WOFF2 files, CSS, plain HTML and Next.js examples |
-| Edit the outlines | [Source](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip) · 20.41 MB | A UFO 3 master and rebuild instructions |
+| Try the font | [Offline specimen](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html) · 4.25 MB | A self-contained HTML file. Save it and open it in a browser. |
+| Install it on a Mac or PC | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip) · 6.41 MB | OTF, TTF and installation instructions |
+| Build a site or app | [Web](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip) · 3.10 MB | Full and Std WOFF2 files, CSS, plain HTML and Next.js examples |
+| Edit the outlines | [Source](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Source.zip) · 20.41 MB | A UFO 3 master and rebuild instructions |
 
 Open the specimen and select **EN** if it starts in Japanese. Switch between horizontal and vertical text, light and dark backgrounds, and Full and Std. The specimen processes your text in your browser and points out characters missing from the selected font.
 
-[All downloads and notes](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[SHA-256 checksums](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/SHA256SUMS.txt)　·　[Verify your download](SECURITY.md)
+[SHA-256 checksums](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/SHA256SUMS.txt)　·　[Verify your download](SECURITY.md)
 
 ## Install on a computer
 
@@ -71,7 +73,7 @@ Full maps **10,135 Unicode code points to a font with 10,374 glyphs**, including
 
 - Four characters are deliberately omitted — ゑ, ヱ, ヹ and ㋽. Your system may use a fallback font for missing characters.
 - Ideographic variation sequences (IVS) are unsupported. Check the exact forms of personal names before printing. Latin coverage focuses on English and includes selected accented letters.
-- To edit the outlines, extract Source and open a copy of `LovelySerif-Regular.ufo`. For a complete rebuild with OpenType layout, use the [tagged source code](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.0) and the [build guide](docs/BUILD.md).
+- To edit the outlines, extract Source and open a copy of `LovelySerif-Regular.ufo`. For a complete rebuild with OpenType layout, use the [tagged source code](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.1) and the [build guide](docs/BUILD.md).
 
 ## Quality and licensing
 

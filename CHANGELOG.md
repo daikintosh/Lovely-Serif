@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.1](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.1) · 2026-12-28 JST
+
+### 日本語
+
+- `f` と合字 `ff` が後続の文字に触れる42組の字間を調整。カーニングが有効なときに適用されます。字形と各文字の送り幅、収録範囲は従来どおりです。
+- 試し書きで、分解形の欧文アクセントを軽量版が未収録と誤判定する現象と、読み込みエラーが切り替え後にも残る現象を修正。原文と漢字の字形は保持します。
+- 見本のスクリプトとスタイルをハッシュで制限。取得元の転送、ファイルの取り違え、編集用データへの余分なファイルの混入を検査します。
+- 配布物5点に GitHub のビルド証明を追加。公開前に5つの検査の成功と版の順序を確認します。
+
+### English
+
+- Corrected 42 pairs where `f` or the `ff` ligature touched the next glyph with kerning enabled. Glyph shapes, individual advances and character coverage are unchanged.
+- Fixed false coverage warnings for decomposed accents in Std and stale font loading warnings in the specimen. Input text and CJK variants are preserved.
+- Restricted inline scripts and styles by hash. Reject upstream redirects, mixed font builds and unexpected files in the editable master.
+- Added GitHub provenance attestations for five downloads, required all five checks and guarded against publishing an older version as latest.
+
 ## [0.2.0](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0) · 2026-12-28 JST
 
 ### 日本語

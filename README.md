@@ -1,25 +1,27 @@
 # Lovely Serif　ラブリーセリフ
 
-**日本語**　·　[English](README.en.md)　　Regular 400　·　[v0.2.0](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[SIL OFL 1.1](LICENSE)
+**日本語**　·　[English](README.en.md)　　Regular 400　·　[SIL OFL 1.1](LICENSE)
 
 日本語と英語のための、やわらかな明朝体です。かなの細い払いと、英字の足もとに残る小さな丸み。ひとつの段落に二つの言葉が並んでも、目が自然に次の行に移るように整えました。
 
-**[試し書きする](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)**　·　[PC 用](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip)　·　[Web 用](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip)　·　[編集用データ](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip)
+**[試し書きする](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html)**　·　[PC 用](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip)　·　[Web 用](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip)　·　[編集用データ](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Source.zip)
 
-[![Lovely Serif。生成りの紙に「文字から、美しさを。」と大きな朱色の「永」](docs/screenshots/preview-ja.png)](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html)
+[![Lovely Serif。生成りの紙に「文字から、美しさを。」と大きな朱色の「永」](docs/screenshots/preview-ja.png)](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html)
 
 ## 目的に合わせてダウンロード
 
+各リンクから最新の正式版を直接ダウンロードできます。
+
 | やりたいこと | ファイル | 中身 |
 |---|---|---|
-| 自分の文章で試す | [見本を保存](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Specimen.html) · 4.25 MB | ブラウザで開ける単体の HTML。インストール不要 |
-| Mac や Windows で使う | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Desktop.zip) · 6.41 MB | OTF・TTF と導入ガイド |
-| サイトやアプリに組み込む | [Web](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Web.zip) · 3.10 MB | 通常版・軽量版の WOFF2、CSS、HTML、Next.js の例 |
-| 字形を編集する | [Source](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/LovelySerif-Source.zip) · 20.41 MB | UFO 3 マスターと再ビルド手順 |
+| 自分の文章で試す | [見本を保存](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html) · 4.25 MB | ブラウザで開ける単体の HTML。インストール不要 |
+| Mac や Windows で使う | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip) · 6.41 MB | OTF・TTF と導入ガイド |
+| サイトやアプリに組み込む | [Web](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip) · 3.10 MB | 通常版・軽量版の WOFF2、CSS、HTML、Next.js の例 |
+| 字形を編集する | [Source](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Source.zip) · 20.41 MB | UFO 3 マスターと再ビルド手順 |
 
 見本を保存して開くと、横書きと縦書き、明るい背景と暗い背景、通常版と軽量版を切り替えられます。入力した文章はブラウザの中で処理されます。収録されていない文字もその場で確認できます。
 
-[全ファイルと更新情報](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.0)　·　[照合用の SHA-256](https://github.com/daikintosh/Lovely-Serif/releases/download/v0.2.0/SHA256SUMS.txt)　·　[ファイルの確認方法](SECURITY.md)
+[照合用の SHA-256](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/SHA256SUMS.txt)　·　[ファイルの確認方法](SECURITY.md)
 
 ## PC に入れる
 
@@ -69,7 +71,7 @@ npm run dev
 
 - 「ゑ・ヱ・ヹ・㋽」は意図的に収録していません。未収録の文字には、環境に応じて別の書体が使われます。
 - 異体字セレクタ（IVS）には未対応です。人名や印刷物では実際の字形を確認してください。欧文の対応範囲は英語を中心としています。
-- 編集には Source を展開し、`LovelySerif-Regular.ufo` のコピーを開きます。合字・縦書きなどの機能も含めた再生成には [v0.2.0 のコード](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.0) と[ビルド手順](docs/BUILD.md)を使います。
+- 編集には Source を展開し、`LovelySerif-Regular.ufo` のコピーを開きます。合字・縦書きなどの機能も含めた再生成には [v0.2.1 のコード](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.1) と[ビルド手順](docs/BUILD.md)を使います。
 
 ## 品質とライセンス
 

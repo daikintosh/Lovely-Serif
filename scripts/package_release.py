@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +12,8 @@ import sys
 import tempfile
 import time
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -34,6 +37,24 @@ def read(path: str) -> bytes:
     if not item.resolve().is_relative_to(ROOT) or item.is_symlink() or not item.is_file():
         raise ValueError("Missing or unsafe input " + path)
     return item.read_bytes()
+
+
+def validate_fonts():
+    """Reject mixed builds before recording new checksums."""
+    counts = []
+    for name in FILES:
+        with TTFont(BytesIO(read("fonts/" + name)), lazy=True) as font:
+            flavor = "woff2" if name.endswith(".woff2") else None
+            outlines = "CFF " if name.endswith(".otf") else "glyf"
+            if font.flavor != flavor or outlines not in font:
+                raise ValueError("Wrong font format for " + name)
+            if (font["name"].getDebugName(6) != C.PS_NAME or
+                    font["name"].getDebugName(5) != f"Version {C.VERSION_FIXED:.3f}" or
+                    abs(font["head"].fontRevision - C.VERSION_FIXED) > 1 / 65536):
+                raise ValueError("Wrong font version or name for " + name)
+            counts.append(font["maxp"].numGlyphs)
+    if not (counts[0] == counts[1] == counts[2] > counts[3] > 0):
+        raise ValueError("Inconsistent full and subset glyph counts")
 
 
 def member(archive, name, data):
@@ -90,9 +111,11 @@ def package(out: Path, record=False):
     if out.is_symlink() or out.resolve() in (ROOT, RELEASE, ROOT / "fonts"):
         raise ValueError("Choose a separate output directory")
     out.mkdir(parents=True, exist_ok=True)
-    unexpected = {p.name for p in out.iterdir()} - set(ASSETS) - {DIGESTS}
-    if unexpected or any(p.is_symlink() or not p.is_file() for p in out.iterdir()):
-        raise ValueError("The output directory must be empty or contain only release files")
+    existing = list(out.iterdir())
+    if existing and ({p.name for p in existing} != set(ASSETS) | {DIGESTS} or
+                     any(p.is_symlink() or not p.is_file() for p in existing)):
+        raise ValueError("The output directory must be empty or contain a complete release")
+    validate_fonts()
     if check_master.fingerprint() != check_master.CHECKSUM.read_text("ascii").strip():
         raise ValueError("Master does not match the reviewed sources")
     if make_preview.render().encode() != read("preview/index.html"):

@@ -1,5 +1,5 @@
 Lovely Serif Regular 400  /  v{{VERSION}}
-https://github.com/daikintosh/Lovely-Serif/releases/tag/v{{VERSION}}
+https://github.com/daikintosh/Lovely-Serif
 
 日本語
 

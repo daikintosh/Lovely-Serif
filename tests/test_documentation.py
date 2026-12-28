@@ -30,9 +30,11 @@ class Documentation(unittest.TestCase):
         pages = [(ROOT / name).read_text(encoding="utf-8")
                  for name in ("README.md", "README.en.md", "release/NOTES.md")]
         expected = {DOWNLOAD + file for file in ASSETS + (DIGESTS,)}
-        for page in pages:
-            self.assertEqual({link for link in links(page) if "/releases/download/" in link}, expected)
+        self.assertEqual({link for link in links(pages[2]) if "/releases/" in link}, expected)
+        self.assertIn(C.PROJECT_URL, set(links(pages[2])))
+        stable = {f"{C.PROJECT_URL}/releases/latest/download/{file}" for file in ASSETS + (DIGESTS,)}
         for page in pages[:2]:
+            self.assertEqual({link for link in links(page) if "/releases/" in link}, stable)
             self.assertIn("fonts/lovely-serif.css", page)
             self.assertIn('class="lovely-serif"', page)
             self.assertIn("lovely-serif-std", page)
@@ -76,11 +78,22 @@ class Documentation(unittest.TestCase):
             self.assertEqual(workflow["permissions"], {"contents": "read"})
             self.assertNotIn("pull_request_target", workflow["on"])
             for name, job in workflow["jobs"].items():
-                write = (path.stem, name) == ("release", "publish")
+                privileged = path.stem == "release" and name in {"publish", "attest"}
                 permissions = job.get("permissions", workflow["permissions"])
-                if write:
+                if (path.stem, name) == ("release", "attest"):
                     self.assertEqual(job["needs"], "verify")
+                    self.assertEqual(permissions, {"contents": "read", "attestations": "write", "id-token": "write"})
+                    step = job["steps"][-1]
+                    self.assertTrue(step["uses"].startswith("actions/attest@"))
+                    self.assertEqual(sorted(step["with"]["subject-path"].splitlines()),
+                                     sorted("ship/" + f for f in ASSETS + (DIGESTS,)))
+                elif (path.stem, name) == ("release", "publish"):
+                    self.assertEqual(job["needs"], ["verify", "attest"])
                     self.assertEqual(permissions, {"contents": "write"})
+                elif (path.stem, name) == ("release", "download"):
+                    self.assertEqual(permissions, {"contents": "read", "attestations": "read"})
+                    for flag in ("gh attestation verify", "--signer-workflow", "--source-digest", "--deny-self-hosted-runners"):
+                        self.assertIn(flag, job["steps"][-1]["run"])
                 else:
                     self.assertEqual(set(permissions.values()), {"read"})
                 for step in job["steps"]:
@@ -88,5 +101,5 @@ class Documentation(unittest.TestCase):
                         action = step["uses"]
                         self.assertRegex(action, r"^actions/[\w-]+@[0-9a-f]{40}$")
                         if action.startswith("actions/checkout@"):
-                            self.assertFalse(write)
+                            self.assertFalse(privileged)
                             self.assertEqual(step["with"]["persist-credentials"], "false")

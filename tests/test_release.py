@@ -17,9 +17,10 @@ gh() {
   if [[ "$1" == api ]]; then
     case "$2" in
         */git/ref/heads/main) echo "$MAIN" ;;
-        */git/matching-refs/tags/*) echo "$COUNT" ;;
+        */git/matching-refs/tags/*) echo "$REFS" ;;
         */releases) echo "$PREVIOUS" ;;
         */actions/workflows/checks.yml/runs\?*) echo "$CHECKS" ;;
+        */actions/runs/123/jobs\?filter=latest) echo "$JOBS" ;;
         *) return 33 ;;
     esac
   elif [[ "$1" == release && "$2" == create ]]; then
@@ -54,6 +55,7 @@ class ReleaseGuards(unittest.TestCase):
         self.manifest.write_text("".join(lines), encoding="ascii")
         workflow = ROOT / ".github/workflows/release.yml"
         jobs = yaml.load(workflow.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
+        self.attest = jobs["attest"]["steps"][1]["run"]
         self.publish = jobs["publish"]["steps"][-1]["run"]
         self.verify = jobs["verify"]["steps"][0]["run"]
         self.env = {
@@ -62,7 +64,8 @@ class ReleaseGuards(unittest.TestCase):
             "GITHUB_REPOSITORY": "test/example", "GH_REPO": "test/example",
             "GITHUB_SHA": "a" * 40, "MAIN": "a" * 40,
             "EXPECTED": sha256(self.manifest), "NOTES": sha256(self.notes),
-            "TAG": "v" + C.VERSION, "COUNT": "0", "PREVIOUS": "", "CHECKS": "success",
+            "TAG": "v" + C.VERSION, "REFS": "", "PREVIOUS": "", "CHECKS": "123",
+            "JOBS": "fonts,mac,next,specimen,windows",
         }
 
     def execute(self, script, **changes):
@@ -74,7 +77,24 @@ class ReleaseGuards(unittest.TestCase):
         for status in ("failure", "cancelled", "null", ""):
             self.assertNotEqual(self.execute(self.verify, CHECKS=status).returncode, 0)
         self.assertNotEqual(self.execute(self.verify, MAIN="b" * 40).returncode, 0)
+        for jobs in ("fonts,mac,next,specimen", "mac,next,specimen,windows", ""):
+            self.assertNotEqual(self.execute(self.verify, JOBS=jobs).returncode, 0)
         self.assertFalse(self.call.exists())
+
+    def test_attest_only_reviewed_subjects(self):
+        result = self.execute(self.attest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(self.execute(self.attest, EXPECTED="0" * 64).returncode, 0)
+        (self.folder / ASSETS[0]).write_bytes(b"wrong")
+        self.assertNotEqual(self.execute(self.attest).returncode, 0)
+        self.manifest.write_bytes(self.manifest.read_bytes().replace(b"LovelySerif-Web.zip", b"Other.zip"))
+        self.assertNotEqual(self.execute(self.attest, EXPECTED=sha256(self.manifest)).returncode, 0)
+        self.assertFalse(self.call.exists())
+
+    def test_numeric_order_and_exact_tag_match(self):
+        result = self.execute(self.publish, TAG="v1.2.10", PREVIOUS="v1.2.9", REFS="refs/tags/v1.2.100")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.call.exists())
 
     def test_exact_download_list(self):
         result = self.execute(self.publish)
@@ -90,7 +110,9 @@ class ReleaseGuards(unittest.TestCase):
             self.assertFalse(self.call.exists())
 
         blocked(MAIN="b" * 40)
-        blocked(COUNT="1")
+        blocked(REFS="refs/tags/" + self.env["TAG"])
+        blocked(TAG="v1.2.9", PREVIOUS="v1.2.10")
+        blocked(PREVIOUS="v999.0.0")
         blocked(PREVIOUS="v0.0.1\n" + self.env["TAG"])
         blocked(TAG="v0.beta")
         blocked(EXPECTED="0" * 64)

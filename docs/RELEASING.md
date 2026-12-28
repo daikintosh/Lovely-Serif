@@ -5,7 +5,7 @@
 ## 1　版ごとに揃えるもの / Prepare the version
 
 1. `main` と作業中のブランチ、公開済みのタグ、未処理の報告を確認します。リリースごとに作業ブランチを用意します。造形変更は比較見本を残し、前の版と同じサイズで本文と見出しを確認します。
-2. `lovelyserif/__init__.py` の版番号と `lovelyserif/config.py` の固定日時・名前・メタデータを更新します。アプリ内の版番号は3桁の小数で表し、`0.2.0` は `0.200` になります。
+2. `lovelyserif/__init__.py` の版番号と `lovelyserif/config.py` の固定日時・名前・メタデータを更新します。アプリ内の版番号は3桁の小数で表し、`0.2.1` は `0.201` になります。
 3. [ビルド手順](BUILD.md)に従い、元データを照合して通常版・軽量版・UFO・見本・レポートを作り直します。意図した変更の範囲を確認後、変更されたマスターは `python scripts/check_master.py --write` で記録します。
 4. 日英 README・ZIP 用案内・ビルド手順・検証結果・更新履歴・`release/NOTES.md` を揃えます。画像は `npm run screenshots` で更新します。レビューした配布物に限り `python scripts/package_release.py --record` を実行し、`fonts/SHA256SUMS.txt` と `release/SHA256SUMS.txt` の差分を確認します。
 5. 図版・上流ライセンス・依存関係・テストの期待値を含めて差分を確認し、[検査](#checks)を実行します。システムのフォントと同名のファイルを重複登録しないでください。
@@ -45,19 +45,19 @@ On macOS, use the compiler command in [BUILD.md](BUILD.md), then run `tmp/check_
 ## 2　公開操作 / Publish
 
 - 検査済みの変更を `main` に統合し、**そのコミットの main 向け Check fonts が成功するまで待ちます**。
-- [Publish Lovely Serif](../.github/workflows/release.yml) を `main` で手動実行し、`v0.2.0` のように先頭に v を付けて対象版を指定します。別の方法として、検証済みの `main` と同じコミットに `publish/v0.2.0` 形式のブランチを作成すると、公開処理が始まります。**どちらか一方だけ**を実行します。通常の `main` 更新ではリリースは作成されません。
-- 公開前のジョブは読み取り専用です。書き込み権限のあるジョブはソースコードを実行せず、コミット、ファイル名、照合表、配布物、リリースノートを確認します。同名タグやリリースがあれば停止します。
+- [Publish Lovely Serif](../.github/workflows/release.yml) を `main` で手動実行し、`v0.2.1` のように先頭に v を付けて対象版を指定します。別の方法として、検証済みの `main` と同じコミットに `publish/v0.2.1` 形式のブランチを作成すると、公開処理が始まります。**どちらか一方だけ**を実行します。通常の `main` 更新ではリリースは作成されません。
+- 読み取り専用のジョブで5つの検査の成功を確認し、配布物を生成します。独立した証明ジョブで照合表と配布物4点を確認し、GitHub のビルド証明を発行します。公開ジョブだけにリポジトリへの書き込み権限を与えます。同名のタグやリリース、より新しい版があれば公開しません。
 
 Merge the reviewed change, then wait for the successful **main push** run of Check fonts at that exact commit. Use one release trigger. Run **Publish Lovely Serif** manually on `main` with the exact tag, or create the matching `publish/v<version>` branch at that same commit. Creating this branch is a publication request. A normal main push only runs checks.
 
-The read-only job tests and packages the version. Only the publication job gets write access. It does not check out the source. It verifies main, the file list, digests and notes, then uses [GitHub CLI](https://cli.github.com/manual/gh_release_create) to create a new tag and release. An existing tag or release stops this step. Keep actions pinned to full commit IDs as described in [GitHub’s security guidance](https://docs.github.com/en/actions/reference/security/secure-use).
+The read-only job requires successful fonts, mac, next, specimen and windows jobs. It tests and packages the version. A separate job checks the exact subjects and generates [artifact attestations](https://github.com/actions/attest) for the four downloads and the manifest. Only that job can request an identity token. Only the publication job has contents write access. Neither privileged job checks out project code. The publisher verifies main, the file list, digests and notes, then uses [GitHub CLI](https://cli.github.com/manual/gh_release_create) to create a new tag and release. An existing release or tag with the same name, or a higher numeric release, stops this step. Keep actions pinned to full commit IDs as described in [GitHub’s security guidance](https://docs.github.com/en/actions/reference/security/secure-use).
 
 ## 3　配布後の確認と修正 / Verify and recover
 
-公開したタグとコミットを照合し、ログアウトした状態でも5ファイルを取得できることを確認します。`SHA256SUMS.txt` 自体も該当タグの `release/SHA256SUMS.txt` と照合します。ZIP の展開、オフライン見本、日英リンク、フォント、サンプルを再確認します。
+公開後は5ファイルの証明をリポジトリ、ワークフロー、コミットに照らして検証します。公開したタグとコミットを照合し、ログアウトした状態でも5ファイルを取得できることを確認します。`SHA256SUMS.txt` 自体も該当タグの `release/SHA256SUMS.txt` と照合します。ZIP の展開、オフライン見本、日英リンク、フォント、サンプルを再確認します。
 
 不具合があれば影響範囲と回避策を記録し、以前の確認済みバージョンがある場合は、その版に固定して案内します。最初のリリースであれば使用停止や代替書体を案内します。修正は新しい版として公開します。公開済みのタグの付け替えや同名ファイルの差し替えは行いません。
 
-Check the tag and commit, retrieve all five assets anonymously and compare the downloaded manifest with the tagged copy. Verify the individual downloads. Open the specimen and the extracted examples, then check both sets of links. The last workflow job also checks the published files.
+Check the tag and commit, retrieve all five assets anonymously and compare the downloaded manifest with the tagged copy. Verify the individual downloads. Open the specimen and the extracted examples, then check both sets of links. The last workflow job checks the public digests and verifies each attestation against the repository, release workflow and source commit on a GitHub-hosted runner.
 
 If publishing stops partway through, inspect the tag, any draft and uploaded digests before proceeding. If users are affected, document the scope and workaround. Pin a previous known-good version, or use a fallback face if none exists. Ship the correction under a new version and preserve published tags and files. See [SECURITY.md](../SECURITY.md) for private reports.

@@ -21,6 +21,10 @@ def inline(path, mime):
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
+def csp_hash(text):
+    return base64.b64encode(hashlib.sha256(text.encode()).digest()).decode()
+
+
 def render(standalone=False, web_zip=False):
     source = ROOT / "fonts" / f"{C.PS_NAME}.woff2"
     std = ROOT / "fonts" / f"{C.PS_NAME}-std.woff2"
@@ -37,6 +41,9 @@ def render(standalone=False, web_zip=False):
         HIRAGANA="".join(chr(c) for c in cmap if 0x3041 <= c <= 0x3096),
         KATAKANA="".join(chr(c) for c in cmap if 0x30A1 <= c <= 0x30FA),
         KANJI_WALL="".join(chr(c) for c in cmap if 0x4E00 <= c <= 0x9FFF)[::23],
+        FONT_SRC="data:" if standalone else "'self'",
+        IMG_SRC="data:" if standalone else "'self' data:",  # Transparent favicon uses data:.
+        SELECT_HASH=csp_hash("text-overflow:inherit"),  # Native WebKit <select> shadow style.
         FONT_URL=inline(source, "font/woff2") if standalone else prefix+"fonts/"+source.name,
         STD_URL=inline(std, "font/woff2") if standalone else prefix+"fonts/"+std.name,
         CMAP=json.dumps([cmap, slim], separators=(",", ":")),
@@ -48,10 +55,10 @@ def render(standalone=False, web_zip=False):
         data["ART_"+name] = inline(art, "image/svg+xml") if standalone else prefix+"reports/compare/"+art.name
     for key, value in data.items():
         text = text.replace("{{"+key+"}}", str(value))
-    # Hash the only executable block. No third-party scripts or fetches.
-    script, = re.findall(r"<script>(.*?)</script>", text, re.S)
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
-    text = text.replace("{{SCRIPT_HASH}}", digest)
+    # Hash the final blocks, including the font URLs specific to this edition.
+    for tag in ("style", "script"):
+        block, = re.findall(rf"<{tag}>(.*?)</{tag}>", text, re.S)
+        text = text.replace("{{" + tag.upper() + "_HASH}}", csp_hash(block))
     if re.search(r"\{\{[A-Za-z0-9_]+\}\}", text):
         raise ValueError("Unexpanded template placeholder")
     return text

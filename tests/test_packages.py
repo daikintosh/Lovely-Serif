@@ -1,8 +1,12 @@
 """Check what an end user actually receives after downloading a ZIP."""
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
+
+from fontTools.ttLib import TTFont
 
 from lovelyserif import config as C
 from lovelyserif.checks import FILES, ROOT, validate_names
@@ -70,3 +74,48 @@ class Downloads(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.package(Path(temp))
             self.assertEqual(item.read_text(), "keep")
+
+
+class PackageGuards(unittest.TestCase):
+    def test_preserve_unrelated_checksum_file(self):
+        with TemporaryDirectory() as temp:
+            out = Path(temp)
+            manifest = out / release.DIGESTS
+            manifest.write_bytes(b"keep")
+            with self.assertRaisesRegex(ValueError, "output directory"):
+                release.package(out)
+            self.assertEqual(manifest.read_bytes(), b"keep")
+            self.assertEqual(list(out.iterdir()), [manifest])
+
+    def test_record_rejects_mixed_versions(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp).resolve()
+            (folder / "fonts").mkdir()
+            with TTFont(ROOT / "fonts" / FILES[0], recalcTimestamp=False) as font:
+                font["head"].fontRevision = C.VERSION_FIXED + 1
+                font.save(folder / "fonts" / FILES[0])
+            with patch.object(release, "ROOT", folder), patch.object(release, "RELEASE", folder / "release"):
+                with self.assertRaisesRegex(ValueError, "Wrong font version"):
+                    release.package(folder / "out", record=True)
+            self.assertFalse((folder / "fonts" / release.DIGESTS).exists())
+            self.assertFalse((folder / "release" / release.DIGESTS).exists())
+
+    def test_detect_mislabeled_fonts(self):
+        for destination, source, message in ((FILES[0], FILES[1], "format"), (FILES[3], FILES[2], "glyph counts")):
+            with self.subTest(destination=destination), TemporaryDirectory() as temp:
+                folder = Path(temp).resolve()
+                (folder / "fonts").mkdir()
+                for name in FILES:
+                    original = source if name == destination else name
+                    shutil.copyfile(ROOT / "fonts" / original, folder / "fonts" / name)
+                with patch.object(release, "ROOT", folder), self.assertRaisesRegex(ValueError, message):
+                    release.validate_fonts()
+
+    def test_reject_unlisted_source_file(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / check_master.ARCHIVE.name
+            shutil.copyfile(check_master.ARCHIVE, path)
+            with ZipFile(path, "a") as archive:
+                release.member(archive, C.PS_NAME + ".ufo/notes.txt", b"local notes")
+            with self.assertRaisesRegex(ValueError, "Master files"):
+                check_master.fingerprint(path)

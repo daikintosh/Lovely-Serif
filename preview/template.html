@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{SCRIPT_HASH}}'; font-src 'self' data:; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{STYLE_HASH}}'; style-src-attr 'unsafe-hashes' 'sha256-{{SELECT_HASH}}'; script-src 'sha256-{{SCRIPT_HASH}}'; font-src {{FONT_SRC}}; img-src {{IMG_SRC}}; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lovely Serif · ラブリーセリフ</title>
@@ -66,6 +66,7 @@ html[lang=en] .tag{letter-spacing:-.025em}
 section{padding:clamp(42px,5vw,74px) 0;border-top:1px solid var(--ink)}
 .heading{display:flex;gap:20px;align-items:center;margin-bottom:30px;justify-content:space-between;flex-wrap:wrap}
 h2{font-size:clamp(28px,3.1vw,47px);line-height:1.35;letter-spacing:-.015em}
+h2 label{font:inherit}
 h2 sup{font:400 13px var(--mono);color:var(--red);margin-right:18px;vertical-align:top;position:relative;top:.5em}
 .line,.samples{flex-wrap:wrap}
 .samples button,#reset{font-size:13px;min-height:40px;color:var(--dim);border-bottom:1px solid transparent}
@@ -178,7 +179,7 @@ footer .row{gap:16px}
 <p class="ui" id="error" role="alert" hidden><span class="ja">フォントを読み込めません。見本の単体版をダウンロードしてください。</span><span class="en">The font did not load. Please download the standalone specimen.</span></p>
 <section id="try">
   <div class="heading">
-    <h2><sup>01</sup><label for="sheet" style="font:inherit"><span class="ja">試し書き</span><span class="en">Try your own text</span></label></h2>
+    <h2><sup>01</sup><label for="sheet"><span class="ja">試し書き</span><span class="en">Try your own text</span></label></h2>
     <div class="samples">
       <button data-sample="ja" lang="ja">日本語</button>
       <button data-sample="en" lang="en">English</button>
@@ -204,7 +205,7 @@ The first light after the rain.</textarea>
     <label><input type="checkbox" id="liga" checked><span class="ja">合字</span><span class="en">Ligatures</span></label>
     <button id="reset"><span class="ja">リセット</span><span class="en">Reset</span></button>
   </div>
-  <p class="fine" id="privacy"><span class="ja">入力した文章をこのページが保存・送信することはありません。収録の判定は文字単位です。異体字や実際の代替書体までは判定できません。</span><span class="en">This page never saves or sends your text. Coverage is checked by code point. Variation sequences and the font actually used for fallback may differ.</span></p>
+  <p class="fine" id="privacy"><span class="ja">このページは入力した文章を保存・送信しません。収録文字の確認では、欧文のアクセント記号を可能な範囲で文字と組み合わせます。異体字や実際に使われる代替書体は判定できません。</span><span class="en">This page never saves or sends your text. The coverage check combines Latin letters and accents where possible. It cannot identify variation sequences or the fallback font used by your browser.</span></p>
 </section>
 <section id="read">
   <div class="heading"><h2><sup>02</sup><span class="ja">組み見本</span><span class="en">On the page</span></h2><span class="meta">日本語 &nbsp; / &nbsp; English</span></div>
@@ -255,7 +256,7 @@ The first light after the rain.</textarea>
         <span class="fine" id="copied" role="status"></span>
       </div>
       <p class="fine"><span class="ja">軽量版のクラス名は lovely-serif-std。再配布するときはライセンスと著作権表示を添えてください。</span><span class="en">Use lovely-serif-std for the smaller file. Keep the license and copyright notices when redistributing.</span></p>
-      <p class="fine"><a href="{{PROJECT}}/releases/tag/v{{VERSION}}"><span class="ja">更新情報と SHA-256</span><span class="en">Release notes and SHA-256</span></a></p>
+      <p class="fine"><a href="{{PROJECT}}/blob/v{{VERSION}}/release/SHA256SUMS.txt"><span class="ja">配布ファイルの SHA-256</span><span class="en">SHA-256 checksums</span></a></p>
     </div>
   </div>
   <details><summary><span class="ja">著作権とライセンス</span><span class="en">Copyright and licenses</span></summary><pre lang="en">{{LICENSE}}</pre></details>
@@ -271,6 +272,7 @@ const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const glyphs = Array.from('永美かす愛あRag&の字');
 const maps = {{CMAP}}.map(list => new Set(list));
+const fontState = ['idle', 'idle'];
 const samples = {
   ja: '雨があがると、かすかな光がさした。\nあの坂の向こうに、海が見える。',
   en: 'I left the office after five, just in time for the last train.\nCoffee, flight, affinity, offline.',
@@ -286,9 +288,36 @@ function step(delta) {
   $('info').textContent = c + '  ·  U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
   $('page').textContent = String(pos + 1).padStart(2, '0') + ' / ' + glyphs.length;
 }
+async function loadFont(index) {
+  if (fontState[index] !== 'idle') return;
+  fontState[index] = 'loading';
+  try {
+    const family = index ? 'Lovely Serif Std' : 'Lovely Serif';
+    const faces = await document.fonts.load('32px "' + family + '"', '雨A');
+    fontState[index] = faces.length ? 'loaded' : 'error';
+  } catch {
+    fontState[index] = 'error';
+  }
+  coverage();
+}
 function coverage() {
-  const chars = new Set($('sheet').value.replace(/[\n\r\t]/gu, ''));
-  const missing = Array.from(chars).filter(c => !maps[+$('font').value].has(c.codePointAt(0)));
+  const index = +$('font').value, map = maps[index];
+  // Full also renders the rest of the specimen. Std is only used in the editor.
+  const unavailable = fontState[index] === 'error';
+  $('error').hidden = !unavailable && fontState[0] !== 'error';
+  if (unavailable) {
+    $('coverage').classList.add('warn');
+    $('coverage').textContent = t('選択したフォントを読み込めないため、代替書体で表示しています。',
+      'The selected font did not load. Your browser is showing a fallback font.');
+    return;
+  }
+  // Compose Latin accents for lookup only. Whole-string NFC would fold some CJK variants.
+  const text = $('sheet').value.replace(/\p{Script=Latin}[\u0300-\u036f]+/gu, run => {
+    const composed = run.normalize('NFC');
+    return map.has(composed.codePointAt(0)) ? composed : run;
+  });
+  const chars = new Set(text.replace(/[\n\r\t]/gu, ''));
+  const missing = Array.from(chars).filter(c => !map.has(c.codePointAt(0)));
   const list = missing.slice(0, 8).map(c => /[\p{C}\p{M}\p{Z}]/u.test(c) ?
     'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : c).join(' ');
   $('coverage').classList.toggle('warn', missing.length > 0);
@@ -299,6 +328,7 @@ function coverage() {
 }
 function update() {
   const sheet = $('sheet'), vert = $('vertical').checked;
+  loadFont(+$('font').value);
   sheet.classList.toggle('vertical', vert);
   sheet.classList.toggle('std', $('font').value === '1');
   const size = $('size').value + 'px';
@@ -373,8 +403,8 @@ step(0);
 theme(matchMedia('(prefers-color-scheme: dark)').matches);
 const locale = new URLSearchParams(location.search).get('lang');
 language(['ja','en'].includes(locale) ? locale : navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en');
+loadFont(0);
 update();
-document.fonts.addEventListener('loadingerror', () => { $('error').hidden = false; });
 </script>
 </body>
 </html>

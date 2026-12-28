@@ -12,6 +12,8 @@ from unittest.mock import patch
 import unicodedata
 from zipfile import ZipFile
 
+import freetype
+import numpy as np
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
@@ -19,6 +21,29 @@ from lovelyserif import config as C, coverage, sources
 from lovelyserif.checks import FILES, ROOT, bakery_counts, checklist, sha256, validate_names
 from lovelyserif.ligatures import LIGATURES
 from scripts import check_master, make_preview, qa
+
+
+CONTACT_LETTERS = "NÑŃŇUÙÚÛÜŨŪŬVĨWÎìＷŊ]\\"
+
+
+def ink_mask(face, gid):
+    """Unhinted ink at a shared baseline. Return the top, left and half-coverage mask."""
+    face.load_glyph(gid, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
+    slot = face.glyph
+    bitmap = slot.bitmap
+    mask = np.array(bitmap.buffer, dtype=np.uint8).reshape(bitmap.rows, bitmap.pitch)
+    return -slot.bitmap_top, slot.bitmap_left, mask[:, :bitmap.width] > 127
+
+
+def touches(first, second, advance):
+    y, x, a = first
+    v, u, b = second
+    u += advance
+    top, left = max(y, v), max(x, u)
+    bottom, right = min(y + a.shape[0], v + b.shape[0]), min(x + a.shape[1], u + b.shape[1])
+    if top >= bottom or left >= right:
+        return False
+    return np.any(a[top-y:bottom-y, left-x:right-x] & b[top-v:bottom-v, left-u:right-u])
 
 
 class ReleaseFonts(unittest.TestCase):
@@ -116,12 +141,25 @@ class ReleaseFonts(unittest.TestCase):
                     self.assertEqual(joined, shape(chr(cp)))
                     self.assertEqual(joined[0][1] - sum(pos[1] for pos in split), 10 if text.endswith("l") else 0)
                 self.assertEqual(sum(p[1] for p in shape("office")), sum(p[1] for p in shape("office", liga=False)))
-                for ch in "NÑŃŇUÙÚÛÜŨŪŬVĨWÎìＷŊ]\\":
+                ft = freetype.Face.from_bytes(data.getvalue())
+                ft.set_pixel_sizes(0, 500)
+                masks = {}
+
+                def ink(gid):
+                    if gid not in masks:
+                        masks[gid] = ink_mask(ft, gid)
+                    return masks[gid]
+
+                for ch in CONTACT_LETTERS:
                     with self.subTest(letter=ch):
                         joined = shape("ff" + ch, liga=True)
                         split = shape("ff" + ch, liga=False)
                         self.assertEqual(len(joined), 2)
                         self.assertEqual(len(split), 3)
+                        for pair in [joined, split[1:]]:
+                            first, second = pair
+                            advance = round(first[1] * 500 / ft.units_per_EM)
+                            self.assertFalse(touches(ink(first[0]), ink(second[0]), advance))
                         self.assertGreater(joined[0][1], shape("ff", liga=True)[0][1])
                         self.assertGreater(split[1][1], shape("f")[0][1])
                         self.assertEqual(sum(p[1] for p in joined), sum(p[1] for p in split))
@@ -236,6 +274,11 @@ class Safeguards(unittest.TestCase):
         self.assertNotIn("fonts.googleapis.com", text)
         self.assertNotIn("innerHTML", text)
         self.assertIn("connect-src 'none'", text)
+        self.assertNotIn("'unsafe-inline'", text)
+        self.assertIn("font-src data:; img-src data:", text)
+        style, = re.findall(r"<style>(.*?)</style>", text, re.S)
+        digest = base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
+        self.assertIn(f"style-src 'sha256-{digest}'", text)
         script, = re.findall(r"<script>(.*?)</script>", text, re.S)
         digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
         self.assertIn(f"script-src 'sha256-{digest}'", text)

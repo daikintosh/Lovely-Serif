@@ -1,6 +1,7 @@
 // Product regression tests. Run npm test after generating the preview.
 'use strict';
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { chromium, webkit } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const http = require('node:http');
@@ -19,6 +20,35 @@ const server = http.createServer((request, response) => {
   response.writeHead(200, { 'Content-Type': types[path.extname(file)] });
   response.end(fs.readFileSync(path.join(root, file)));
 });
+
+async function testMissingStd(browser, base) {
+  const page = await browser.newPage({ locale: 'ja', serviceWorkers: 'block' });
+  try {
+    page.setDefaultTimeout(8000);
+    const problems = [];
+    page.on('pageerror', err => problems.push(err.message.slice(0, 180)));
+    await page.route('**/*', route => {
+      const url = route.request().url();
+      if (url === base + '/fonts/LovelySerif-Regular-std.woff2') return route.fulfill({ status: 404 });
+      if (url.startsWith(base + '/') || url.startsWith('data:')) return route.continue();
+      problems.push('unexpected request: ' + url.slice(0, 90));
+      return route.abort();
+    });
+    await page.goto(base + '/preview/index.html');
+    const input = page.locator('#sheet');
+    await input.fill('読みやすい。 Readability');
+    await page.locator('#font').selectOption('1');
+    await page.locator('#error').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#coverage').textContent(), /代替書体/);
+    await page.locator('#language').click();
+    assert.match(await page.locator('#coverage').textContent(), /fallback font/);
+    await page.locator('#font').selectOption('0');
+    assert.equal(await page.locator('#error').isVisible(), false);
+    assert.match(await page.locator('#coverage').textContent(), /All characters/);
+    assert.equal(await input.inputValue(), '読みやすい。 Readability');
+    assert.deepEqual(problems, []);
+  } finally { await page.close(); }
+}
 
 async function test(browser, base, target, width, language, dark) {
   const page = await browser.newPage({ viewport: { width, height: 820 }, locale: language,
@@ -64,6 +94,15 @@ async function test(browser, base, target, width, language, dark) {
       assert.equal(await page.locator('.vertical').evaluate(el => getComputedStyle(el).writingMode), 'vertical-rl');
       assert.deepEqual(problems, []); return;
     }
+    const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    assert.doesNotMatch(csp, /unsafe-inline/);
+    for (const tag of ['style', 'script']) {
+      const hash = createHash('sha256').update(await page.locator(tag).textContent()).digest('base64');
+      assert.ok(csp.includes(tag + "-src 'sha256-" + hash + "'"), tag + ' should match CSP');
+    }
+    if (target === pathToFileURL(standalone).href) {
+      assert.match(csp, /font-src data:; img-src data:;/);
+    }
     const lang = () => page.locator('html').getAttribute('lang');
     const theme = () => page.locator('html').getAttribute('data-theme');
     assert.equal(await lang(), language);
@@ -82,6 +121,12 @@ async function test(browser, base, target, width, language, dark) {
     await loaded('Lovely Serif Std');
     assert.match(await input.evaluate(e => getComputedStyle(e).fontFamily), /Lovely Serif Std/);
     assert.equal(await warning(), false);
+    const decomposed = 'がぱ Tōkyō café'.normalize('NFD');
+    await input.fill(decomposed);
+    assert.equal(await warning(), false);
+    assert.equal(await input.inputValue(), decomposed, 'coverage must not edit the input');
+    await input.fill('q\u0301 \uF902'); // Keep uncomposable accents and CJK variants distinct.
+    assert.match(await page.locator('#coverage').textContent(), /U\+0301.*\uF902/);
     await input.fill('ゑヱヹ㋽🚀 <img src=x onerror=alert(1)>');
     assert.equal(await warning(), true);
     assert.match(await page.locator('#coverage').textContent(), /ゑ.*ヱ.*ヹ.*㋽.*🚀/);
@@ -124,6 +169,7 @@ async function test(browser, base, target, width, language, dark) {
     assert.equal(await page.locator('#error').isVisible(), false);
     assert.equal(await page.locator('.art img').count(), 6);
     assert.deepEqual(problems, []);
+    if (width === 320) await testMissingStd(browser, base);
   } finally { await page.close(); }
 }
 
