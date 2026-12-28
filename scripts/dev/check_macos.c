@@ -48,6 +48,34 @@ static CFIndex shape(CTFontRef font, const char *text, bool vertical, int ligatu
     return count;
 }
 
+static void verify_line_spacing(CTFontRef font, bool vertical) {
+    // Set one point per font unit to keep Core Text rounding below one unit.
+    CTFontRef face = CTFontCreateCopyWithAttributes(font, 1000, NULL, NULL);
+    CFStringRef sample = vertical ? CFSTR("あのりはかす「」。\nあのりはかす「」。")
+                                  : CFSTR("ÀÅéTōkyō がぱ 美しい\nÀÅéTōkyō がぱ 美しい");
+    const void *keys[] = {kCTFontAttributeName, kCTVerticalFormsAttributeName};
+    const void *values[] = {face, vertical ? kCFBooleanTrue : kCFBooleanFalse};
+    CFDictionaryRef attrs = CFDictionaryCreate(NULL, keys, values, 2,
+        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFAttributedStringRef text = CFAttributedStringCreate(NULL, sample, attrs);
+    CTFramesetterRef setter = CTFramesetterCreateWithAttributedString(text);
+    CGPathRef page = CGPathCreateWithRect(CGRectMake(0, 0, 30000, 30000), NULL);
+    int direction = vertical ? kCTFrameProgressionRightToLeft : kCTFrameProgressionTopToBottom;
+    CFNumberRef progression = CFNumberCreate(NULL, kCFNumberIntType, &direction);
+    const void *frameKeys[] = {kCTFrameProgressionAttributeName};
+    const void *frameValues[] = {progression};
+    CFDictionaryRef options = CFDictionaryCreate(NULL, frameKeys, frameValues, 1,
+        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CTFrameRef frame = CTFramesetterCreateFrame(setter, CFRangeMake(0, 0), page, options);
+    REQUIRE(frame && CFArrayGetCount(CTFrameGetLines(frame)) == 2);
+    CGPoint points[2];
+    CTFrameGetLineOrigins(frame, CFRangeMake(0, 2), points);
+    CGFloat step = vertical ? points[0].x - points[1].x : points[0].y - points[1].y;
+    REQUIRE(fabs(step - (vertical ? 1000 : 1437)) <= 1);
+    CFRelease(frame); CFRelease(options); CFRelease(progression); CGPathRelease(page);
+    CFRelease(setter); CFRelease(text); CFRelease(attrs); CFRelease(face);
+}
+
 static void raster(CTFontRef font, int size) {
     CTFontRef face = CTFontCreateCopyWithAttributes(font, size, NULL, NULL);
     CFStringRef chars = CFSTR("永美あのりはかすがぱシツソン鬱響識LovelySerifIl1O0Ōō");
@@ -126,9 +154,11 @@ static void verify(const char *file, bool lookup) {
     }
     shape(font, "雨があがると、かすかな光がさした。𠮟剝頰塡 Tōkyō → Ōsaka", false, 1, NULL);
     shape(font, "「パーティー」きゃっぷ、がぱ。", true, 1, NULL);
+    verify_line_spacing(font, false);
+    verify_line_spacing(font, true);
     const int sizes[] = {12, 15, 16, 48};
     for (size_t i = 0; i < sizeof sizes / sizeof *sizes; ++i) raster(font, sizes[i]);
-    printf("PASS %s | %ld glyphs | liga, vertical, mixed text, 12/15/16/48 px\n",
+    printf("PASS %s | %ld glyphs | liga, vertical, mixed text, line spacing, 12/15/16/48 px\n",
            file, (long)CTFontGetGlyphCount(font));
     CFRelease(name); CFRelease(font); CGFontRelease(cg); CGDataProviderRelease(data);
     if (lookup) verify_lookup(url);

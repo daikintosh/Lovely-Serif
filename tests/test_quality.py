@@ -15,10 +15,11 @@ from zipfile import ZipFile
 import freetype
 import numpy as np
 from fontTools.ttLib import TTFont
+from fontTools.pens.boundsPen import BoundsPen
 import uharfbuzz as hb
 
 from lovelyserif import config as C, coverage, sources
-from lovelyserif.checks import FILES, ROOT, bakery_counts, checklist, sha256, validate_names
+from lovelyserif.checks import FILES, ROOT, bakery_counts, check_bakery_warnings, checklist, sha256, validate_names
 from lovelyserif.ligatures import LIGATURES
 from scripts import check_master, make_preview, qa
 
@@ -79,7 +80,7 @@ class ReleaseFonts(unittest.TestCase):
         for file, f in self.fonts.items():
             with self.subTest(font=file):
                 codes = set(f.getBestCmap())
-                self.assertEqual(len(codes), 3752 if "-std" in file else 10135)
+                self.assertEqual(len(codes), 3751 if "-std" in file else 10134)
                 self.assertEqual(len(f.getGlyphOrder()), 4169 if "-std" in file else 10374)
                 self.assertFalse(C.EXCLUDE_CODEPOINTS & codes)
                 self.assertTrue(set(range(32, 127)) | set(LIGATURES) | set(map(ord, latin + joyo + "叱剥頬填")) <= codes)
@@ -174,6 +175,19 @@ class ReleaseFonts(unittest.TestCase):
                         self.assertEqual(shape(ch, vert), shape(unicodedata.normalize("NFD", ch), vert))
                 for ch in "きゃっぷパーティーシツソン鬱響識𠮟剝頰塡TōkyōŌsaka":
                     self.assertNotEqual(shape(ch)[0][0], 0, ch)
+                self.assertNotIn(0x00AD, f.getBestCmap())
+                self.assertEqual(shape("-"), shape("‑"))  # U+002D and U+2011
+                self.assertNotEqual(shape("‐")[0][0], 0)  # U+2010
+                self.assertEqual(sum(p[1] for p in shape("type\u00adsetting")),
+                                 sum(p[1] for p in shape("typesetting")))
+                operators = "+¬=<>−"
+                self.assertEqual([p[1] for p in shape(operators + "±×÷")], [1000] * 9)
+                self.assertEqual([p[1] for p in shape(operators, palt=True)], [645, 645, 645, 554, 554, 580])
+                glyphs = f.getGlyphSet()
+                for char in operators:
+                    pen = BoundsPen(glyphs)
+                    glyphs[f.getBestCmap()[ord(char)]].draw(pen)
+                    self.assertAlmostEqual((pen.bounds[0] + pen.bounds[2]) / 2, 500, delta=1.5)
                 self.assertLess(shape("AV")[0][1], shape("AV", kern=False)[0][1])
                 self.assertLess(shape("「", palt=True)[0][1], 1000)
                 self.assertLess(abs(shape("「", True, vpal=True)[0][2]), 1000)
@@ -204,16 +218,25 @@ class ReleaseFonts(unittest.TestCase):
         self.assertNotIn("❌", report)
         for filename in FILES:
             self.assertIn(sha256(ROOT / "fonts" / filename), report)
-        counts = bakery_counts((reports / "fontbakery-universal.txt").read_text(), 0)
-        self.assertLessEqual(counts["WARN"], 6)
-        self.assertGreaterEqual(counts["PASS"], 79)
+        output = (reports / "fontbakery-universal.txt").read_text()
+        counts = bakery_counts(output, 0)
+        check_bakery_warnings(output, counts)
+        self.assertLessEqual(counts["WARN"], 3)
+        self.assertGreaterEqual(counts["PASS"], 82)
 
 
 class Safeguards(unittest.TestCase):
+    def test_unknown_warnings_block_even_if_the_total_stays_constant(self):
+        output = " >> file_size\n    Result: WARN\n"
+        check_bakery_warnings(output, {"WARN": 1})
+        for changed in ("", output * 2, output.replace("file_size", "soft_hyphen")):
+            with self.assertRaises(ValueError):
+                check_bakery_warnings(changed, {"WARN": 1})
+
     def test_missing_or_failed_checks_block(self):
         log = "ERROR: 0\nFAIL: 0\nWARN: 6\nINFO: 3\nSKIP: 38\nPASS: 79\n"
         self.assertEqual(bakery_counts(log, 0)["PASS"], 79)
-        for data, code in [(log, 1), ("", 0), (log + "PASS: 80\n", 0), (log[:-4], 0),
+        for data, code in [(log, 1), ("FATAL: 1\n" + log, 0), ("", 0), (log + "PASS: 80\n", 0), (log[:-4], 0),
                            (log.replace("79", "0"), 0), (log.replace("ERROR: 0", "ERROR: 1"), 0),
                            (log.replace("FAIL: 0", "FAIL: 2"), 0)]:
             with self.assertRaises(ValueError):

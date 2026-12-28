@@ -5,7 +5,7 @@
 ## 1　版ごとに揃えるもの / Prepare the version
 
 1. `main` と作業中のブランチ、公開済みのタグ、未処理の報告を確認します。リリースごとに作業ブランチを用意します。造形変更は比較見本を残し、前の版と同じサイズで本文と見出しを確認します。
-2. `lovelyserif/__init__.py` の版番号と `lovelyserif/config.py` の固定日時・名前・メタデータを更新します。アプリ内の版番号は3桁の小数で表し、`0.2.1` は `0.201` になります。
+2. `lovelyserif/__init__.py` の版番号と `lovelyserif/config.py` の固定日時・名前・メタデータを更新します。アプリ内の版番号は3桁の小数で表し、`0.2.2` は `0.202` になります。
 3. [ビルド手順](BUILD.md)に従い、元データを照合して通常版・軽量版・UFO・見本・レポートを作り直します。意図した変更の範囲を確認後、変更されたマスターは `python scripts/check_master.py --write` で記録します。
 4. 日英 README・ZIP 用案内・ビルド手順・検証結果・更新履歴・`release/NOTES.md` を揃えます。画像は `npm run screenshots` で更新します。レビューした配布物に限り `python scripts/package_release.py --record` を実行し、`fonts/SHA256SUMS.txt` と `release/SHA256SUMS.txt` の差分を確認します。
 5. 図版・上流ライセンス・依存関係・テストの期待値を含めて差分を確認し、[検査](#checks)を実行します。システムのフォントと同名のファイルを重複登録しないでください。
@@ -45,7 +45,7 @@ On macOS, use the compiler command in [BUILD.md](BUILD.md), then run `tmp/check_
 ## 2　公開操作 / Publish
 
 - 検査済みの変更を `main` に統合し、**そのコミットの main 向け Check fonts が成功するまで待ちます**。
-- [Publish Lovely Serif](../.github/workflows/release.yml) を `main` で手動実行し、`v0.2.1` のように先頭に v を付けて対象版を指定します。別の方法として、検証済みの `main` と同じコミットに `publish/v0.2.1` 形式のブランチを作成すると、公開処理が始まります。**どちらか一方だけ**を実行します。通常の `main` 更新ではリリースは作成されません。
+- [Publish Lovely Serif](../.github/workflows/release.yml) を `main` で手動実行し、`v0.2.2` のように先頭に v を付けて対象版を指定します。別の方法として、検証済みの `main` と同じコミットに `publish/v0.2.2` 形式のブランチを作成すると、公開処理が始まります。**どちらか一方だけ**を実行します。通常の `main` 更新ではリリースは作成されません。
 - 読み取り専用のジョブで5つの検査の成功を確認し、配布物を生成します。独立した証明ジョブで照合表と配布物4点を確認し、GitHub のビルド証明を発行します。公開ジョブだけにリポジトリへの書き込み権限を与えます。同名のタグやリリース、より新しい版があれば公開しません。
 
 Merge the reviewed change, then wait for the successful **main push** run of Check fonts at that exact commit. Use one release trigger. Run **Publish Lovely Serif** manually on `main` with the exact tag, or create the matching `publish/v<version>` branch at that same commit. Creating this branch is a publication request. A normal main push only runs checks.

@@ -1,28 +1,4 @@
 Start ... running 126 individual check executions.
- >> cjk_chws_feature
-    Does the font contain chws and vchw features?
-    with LovelySerif-Regular.ttf
-
-    Rationale:
-
-    The W3C recommends the addition of chws and vchw features to CJK fonts to
-    enhance the spacing of glyphs in environments which do not fully support
-    JLREQ layout rules.
-
-    The chws_tool utility (https://github.com/googlefonts/chws_tool) can be
-    used to add these features automatically.
-
-    More info: https://github.com/fonttools/fontbakery/issues/3363
-
-    WARN chws feature not found in font. Use chws_tool
-         (https://github.com/googlefonts/chws_tool) to add it. [code:
-         missing-chws-feature]
-    WARN vchw feature not found in font. Use chws_tool
-         (https://github.com/googlefonts/chws_tool) to add it. [code:
-         missing-vchw-feature]
-
-    Result: WARN
-
  >> contour_count
     Check if each glyph has the recommended amount of contours.
     with LovelySerif-Regular.ttf
@@ -91,62 +67,6 @@ Start ... running 126 individual check executions.
 
     Result: WARN
 
- >> math_signs_width
-    Check math signs have the same width.
-    with LovelySerif-Regular.ttf
-
-    Rationale:
-
-    It is a common practice to have math signs sharing the same width
-    (preferably the same width as tabular figures accross the entire font
-    family).
-
-    This probably comes from the will to avoid additional tabular math signs
-    knowing that their design can easily share the same width.
-
-    More info: https://github.com/fonttools/fontbakery/issues/3832
-
-    WARN The most common width is 1000 among a set of 43 math glyphs. The
-         following math glyphs have a different width, though:
-
-         Width = 645: plus, logicalnot, equal
-
-         Width = 554: greater, less
-
-         Width = 580: minus [code: width-outliers]
-
-    Result: WARN
-
- >> soft_hyphen
-    Does the font contain a soft hyphen?
-    with LovelySerif-Regular.ttf
-
-    Rationale:
-
-    The 'Soft Hyphen' character (codepoint 0x00AD) is used to mark a
-    hyphenation possibility within a word in the absence of or overriding
-    dictionary hyphenation.
-
-    It is sometimes designed empty with no width (such as a control
-    character), sometimes the same as the traditional hyphen, sometimes double
-    encoded with the hyphen.
-
-    That being said, it is recommended to not include it in the font at all,
-    because discretionary hyphenation should be handled at the level of the
-    shaping engine, not the font. Also, even if present, the software would
-    not display that character.
-
-    More discussion at:
-    https://typedrawers.com/discussion/2046/special-dash-things-softhyphen-hor
-    izontalbar
-
-    More info: https://github.com/fonttools/fontbakery/issues/4046
-               https://github.com/fonttools/fontbakery/issues/3486
-
-    WARN This font has a 'Soft Hyphen' character. [code: softhyphen]
-
-    Result: WARN
-
  >> typoascender_exceeds_Agrave
     Checking that the typoAscender exceeds the yMax of the /Agrave.
     with LovelySerif-Regular.ttf
@@ -178,10 +98,10 @@ Total:
     ERROR: 0
     FATAL: 0
     FAIL: 0
-    WARN: 6
+    WARN: 3
     INFO: 3
     SKIP: 38
-    PASS: 79
+    PASS: 82
 
 
 

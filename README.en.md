@@ -14,9 +14,9 @@ Each download gives you the latest stable version.
 
 | I want to… | Download | What's inside |
 |---|---|---|
-| Try the font | [Offline specimen](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html) · 4.25 MB | A self-contained HTML file. Save it and open it in a browser. |
-| Install it on a Mac or PC | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip) · 6.41 MB | OTF, TTF and installation instructions |
-| Build a site or app | [Web](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip) · 3.10 MB | Full and Std WOFF2 files, CSS, plain HTML and Next.js examples |
+| Try the font | [Offline specimen](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Specimen.html) · 4.27 MB | A self-contained HTML file. Save it and open it in a browser. |
+| Install it on a Mac or PC | [Desktop](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Desktop.zip) · 6.42 MB | OTF, TTF and installation instructions |
+| Build a site or app | [Web](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Web.zip) · 3.11 MB | Full and Std WOFF2 files, CSS, plain HTML and Next.js examples |
 | Edit the outlines | [Source](https://github.com/daikintosh/Lovely-Serif/releases/latest/download/LovelySerif-Source.zip) · 20.41 MB | A UFO 3 master and rebuild instructions |
 
 Open the specimen and select **EN** if it starts in Japanese. Switch between horizontal and vertical text, light and dark backgrounds, and Full and Std. The specimen processes your text in your browser and points out characters missing from the selected font.
@@ -46,10 +46,14 @@ Then apply the class to any element in the `body`.
 
 | CSS class | Size | Jōyō kanji | Jinmeiyō kanji | Best for |
 |---|---:|---:|---:|---|
-| `lovely-serif` | 2.18 MB | 2,136 / 2,136 | 863 / 863 | Articles, names and places |
+| `lovely-serif` | 2.19 MB | 2,136 / 2,136 | 863 / 863 | Articles, names and places |
 | `lovely-serif-std` | 0.84 MB | 2,136 / 2,136 | 566 / 863 | Short passages with known text |
 
-Add `writing-mode: vertical-rl` for vertical Japanese. You can serve all files from your own domain without a third-party font service.
+To trim adjacent Japanese punctuation such as `」「`, set `font-feature-settings: "chws" 1` for horizontal text. For vertical text, use `writing-mode: vertical-rl` and `font-feature-settings: "vchw" 1`. Turn off contextual trimming in the same direction when using `palt` or `vpal`.
+
+The operators `+ = < > − ¬` now have the same width as `× ÷ ±`. To use their earlier proportional widths, set `font-feature-settings: "palt" 1, "chws" 0`. The browser or app handles discretionary line breaks at a soft hyphen (U+00AD).
+
+You can serve all files from your own domain without a third-party font service.
 
 **[Plain HTML](examples/html/index.html)** works directly in most browsers. If your browser restricts local fonts, run `python3 -m http.server 8080 --bind 127.0.0.1` in the extracted Web folder and open `http://127.0.0.1:8080/examples/html/`.
 
@@ -69,11 +73,11 @@ Look at the final stroke of か and the curve of す. Each tapers a little more 
 
 [Kana endings](docs/design/01-kana-exits.png)　·　[Horizontal and vertical forms](docs/design/02-kana-horizontal-vertical.png)　·　[Latin serifs](docs/design/03-latin-feet.png)　·　[Ligatures and figures](docs/design/04-ligatures-il1-o0.png)　·　[Mobile specimen](docs/screenshots/phone-dark.png)
 
-Full maps **10,135 Unicode code points to a font with 10,374 glyphs**, including ligatures and vertical forms. It covers the kanji in JIS X 0208 levels 1 and 2 and JIS X 0213 plane 1.
+Full maps **10,134 Unicode code points to a font with 10,374 glyphs**, including ligatures and vertical forms. It covers the kanji in JIS X 0208 levels 1 and 2 and JIS X 0213 plane 1.
 
 - Four characters are deliberately omitted — ゑ, ヱ, ヹ and ㋽. Your system may use a fallback font for missing characters.
 - Ideographic variation sequences (IVS) are unsupported. Check the exact forms of personal names before printing. Latin coverage focuses on English and includes selected accented letters.
-- To edit the outlines, extract Source and open a copy of `LovelySerif-Regular.ufo`. For a complete rebuild with OpenType layout, use the [tagged source code](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.1) and the [build guide](docs/BUILD.md).
+- To edit the outlines, extract Source and open a copy of `LovelySerif-Regular.ufo`. For a complete rebuild with OpenType layout, use the [tagged source code](https://github.com/daikintosh/Lovely-Serif/tree/v0.2.2) and the [build guide](docs/BUILD.md).
 
 ## Quality and licensing
 

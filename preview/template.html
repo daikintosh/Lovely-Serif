@@ -200,7 +200,7 @@ The first light after the rain.</textarea>
   <div class="choices">
     <select id="font" aria-label="使用フォント"><option value="0">Full · {{FULL_SIZE}} MB</option><option value="1">Std · {{STD_SIZE}} MB</option></select>
     <label><input type="checkbox" id="vertical"><span class="ja">縦書き</span><span class="en">Vertical</span></label>
-    <label><input type="checkbox" id="palt"><span class="ja">約物を詰める</span><span class="en">Proportional spacing</span></label>
+    <label><input type="checkbox" id="palt"><span class="ja">プロポーショナル詰め</span><span class="en">Proportional spacing</span></label>
     <label><input type="checkbox" id="kern" checked><span class="ja">カーニング</span><span class="en">Kerning</span></label>
     <label><input type="checkbox" id="liga" checked><span class="ja">合字</span><span class="en">Ligatures</span></label>
     <button id="reset"><span class="ja">リセット</span><span class="en">Reset</span></button>
@@ -316,7 +316,7 @@ function coverage() {
     const composed = run.normalize('NFC');
     return map.has(composed.codePointAt(0)) ? composed : run;
   });
-  const chars = new Set(text.replace(/[\n\r\t]/gu, ''));
+  const chars = new Set(text.replace(/[\n\r\t\u00ad]/gu, ''));
   const missing = Array.from(chars).filter(c => !map.has(c.codePointAt(0)));
   const list = missing.slice(0, 8).map(c => /[\p{C}\p{M}\p{Z}]/u.test(c) ?
     'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : c).join(' ');
@@ -340,7 +340,10 @@ function update() {
   sheet.style.fontSize = size;
   sheet.style.letterSpacing = tracking;
   sheet.style.lineHeight = leading;
-  sheet.style.fontFeatureSettings = '"' + (vert ? 'vpal' : 'palt') + '" ' + Number($('palt').checked) +
+  // Never apply proportional and contextual trimming together.
+  const proportional = $('palt').checked;
+  sheet.style.fontFeatureSettings = '"' + (vert ? 'vpal' : 'palt') + '" ' + Number(proportional) +
+    ', "' + (vert ? 'vchw' : 'chws') + '" ' + Number(!proportional) +
     ', "kern" ' + Number($('kern').checked) + ', "liga" ' + Number($('liga').checked);
   coverage();
 }

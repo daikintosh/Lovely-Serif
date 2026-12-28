@@ -14,13 +14,13 @@ Glyphs checked: 10374 · flagged: 771
 | bbox | 462 |
 
 - [`uniFF0D` －](qa/gid09440.svg) — {"xor": 0.386, "area": 0.386}
-- [`hyphen` -­‑](qa/gid00014.svg) — {"xor": 0.382, "area": 0.382}
+- [`hyphen` -‑](qa/gid00014.svg) — {"xor": 0.382, "area": 0.382}
 - [`uniFF0B` ＋](qa/gid09438.svg) — {"xor": 0.253, "area": 0.253}
 - [`trademark` ™](qa/gid00273.svg) — {"xor": 0.22, "area": 0.165}
 - [`uniFF2A` Ｊ](qa/gid09469.svg) — {"xor": 0.213, "area": 0.213}
-- [`logicalnot` ¬](qa/gid00107.svg) — {"xor": 0.195, "area": 0.195}
 - [`four` 4](qa/gid00021.svg) — {"xor": 0.194, "area": 0.19}
 - [`uniFF14` ４](qa/gid09447.svg) — {"xor": 0.193, "area": 0.193}
+- [`logicalnot` ¬](qa/gid00107.svg) — {"xor": 0.186, "area": 0.182}
 - [`amacron` ā](qa/gid00191.svg) — {"xor": 0.186, "area": 0.186}
 - [`eng` ŋ](qa/gid10367.svg) — {"xor": 0.186, "area": 0.186}
 - [`U` U](qa/gid00054.svg) — {"xor": 0.184, "area": 0.11}
@@ -28,7 +28,6 @@ Glyphs checked: 10374 · flagged: 771
 - [`Uacute` Ú](qa/gid00152.svg) — {"xor": 0.179, "area": 0.114}
 - [`Ucircumflex` Û](qa/gid00153.svg) — {"xor": 0.178, "area": 0.115}
 - [`guilsinglleft` ‹](qa/gid00251.svg) — {"xor": 0.178, "area": 0.173}
-- [`plus` +](qa/gid00012.svg) — {"xor": 0.177, "area": 0.177}
 - [`Ugrave` Ù](qa/gid00151.svg) — {"xor": 0.177, "area": 0.111}
 - [`Ubreve` Ŭ](qa/gid00218.svg) — {"xor": 0.177, "area": 0.114}
 - [`registered` ®](qa/gid00108.svg) — {"xor": 0.175, "area": 0.172}
@@ -54,6 +53,7 @@ Glyphs checked: 10374 · flagged: 771
 - [`uniFF2E` Ｎ](qa/gid09473.svg) — {"xor": 0.164, "area": 0.164}
 - [`guillemotleft` «](qa/gid00106.svg) — {"xor": 0.163, "area": 0.158}
 - [`utilde` ũ](qa/gid00215.svg) — {"xor": 0.163, "area": 0.161}
+- [`plus` +](qa/gid00012.svg) — {"xor": 0.162, "area": 0.155}
 - [`ugrave` ù](qa/gid00183.svg) — {"xor": 0.162, "area": 0.162}
 - [`uacute` ú](qa/gid00184.svg) — {"xor": 0.162, "area": 0.162}
 - [`ncaron` ň](qa/gid00207.svg) — {"xor": 0.162, "area": 0.161}
@@ -91,7 +91,6 @@ Glyphs checked: 10374 · flagged: 771
 - `uniFF32` Ｒ — {"xor": 0.15, "area": 0.15}
 - `uniFF06` ＆ — {"xor": 0.149, "area": 0.149}
 - `quotedbl` " — {"xor": 0.147, "area": 0.147}
-- `greater` > — {"xor": 0.147, "area": 0.141}
 - `ampersand` & — {"xor": 0.146, "area": 0.145}
 - `a` a — {"xor": 0.146, "area": 0.146}
 - `uniFF35` Ｕ — {"xor": 0.146, "area": 0.146}
@@ -149,6 +148,7 @@ Glyphs checked: 10374 · flagged: 771
 - `b` b — {"xor": 0.133, "area": 0.13}
 - `uniFF38` Ｘ — {"xor": 0.133, "area": 0.133}
 - `at` @ — {"xor": 0.132, "area": 0.131}
+- `greater` > — {"xor": 0.131, "area": 0.128}
 - `C` C — {"xor": 0.131, "area": 0.131}
 - `y` y — {"xor": 0.131, "area": 0.131}
 - `yacute` ý — {"xor": 0.131, "area": 0.131}
@@ -279,6 +279,7 @@ Glyphs checked: 10374 · flagged: 771
 - `parenleft` ( — {"xor": 0.11, "area": 0.104}
 - `G` G — {"xor": 0.11, "area": 0.11}
 - `Adieresis` Ä — {"xor": 0.11, "area": 0.11}
+- `equal` = — {"xor": 0.109, "area": 0.102}
 - `onehalf` ½ — {"xor": 0.109, "area": 0.109}
 - `uniFF16` ６ — {"xor": 0.109, "area": 0.109}
 - `uniFF3E` ＾ — {"xor": 0.109, "area": 0.109}
@@ -299,7 +300,6 @@ Glyphs checked: 10374 · flagged: 771
 - `uniFF55` ｕ — {"xor": 0.099, "area": 0.099}
 - `uniFF21` Ａ — {"xor": 0.098, "area": 0.098}
 - `Amacron` Ā — {"xor": 0.095, "area": 0.093}
-- `equal` = — {"xor": 0.094, "area": 0.084}
 - `semicolon` ; — {"xor": 0.093, "area": 0.093}
 - `Imacron` Ī — {"xor": 0.093, "area": 0.087}
 - `uniFF1D` ＝ — {"xor": 0.093, "area": 0.083}

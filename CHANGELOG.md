@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.2](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.2) · 2026-12-28 JST
+
+### 日本語
+
+- 縦書きの原点を OTF に合わせ、TTF・通常版 WOFF2 で各3,911グリフ、軽量版 WOFF2 で1,730グリフの位置の差を解消しました。
+- 和文の連続する約物に `chws`・`vchw` を追加しました。`palt`・`halt` で全角括弧やコンマが隣の文字にはみ出す問題も修正しました。
+- 数式記号6字の幅を1 em に統一しました。`palt` で以前の幅に戻せます。ソフトハイフンの処理をアプリに任せ、表示用のハイフンは残しました。
+- TrueType の復元可能な中点を省略しました。FontBakery の警告は6件から3件になり、従来と異なる警告が出た場合には公開を停止します。
+
+### English
+
+- Matched vertical origins to OTF for 3,911 glyphs in each of TTF and Full WOFF2, plus 1,730 in Std WOFF2.
+- Added contextual Japanese punctuation spacing in both directions. Corrected the positioning of synthesized fullwidth marks under `palt` and `halt`.
+- Aligned six operators on a one-em grid, with the former widths available via `palt`. The layout engine handles U+00AD. Visible hyphens remain mapped.
+- Omitted exact implied midpoints in TrueType. FontBakery warnings dropped from six to three. The release check now rejects warnings outside the reviewed set.
+
 ## [0.2.1](https://github.com/daikintosh/Lovely-Serif/releases/tag/v0.2.1) · 2026-12-28 JST
 
 ### 日本語

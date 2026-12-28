@@ -13,7 +13,7 @@ parenright,U+0029,),latin,nanum,yes,no,soften_corners(4); offset(+3),12,16
 asterisk,U+002A,*,latin,nanum,yes,no,soften_corners(6); offset(+3),69,69
 plus,U+002B,+,latin,nanum,yes,no,soften_corners(12); offset(+3),12,24
 comma,U+002C,",",latin,nanum,yes,no,soften_corners(2); offset(+3),15,17
-hyphen,U+002D U+00AD U+2011,-­‑,latin,nanum,yes,no,soften_corners(4); offset(+3),4,8
+hyphen,U+002D U+2011,-‑,latin,nanum,yes,no,soften_corners(4); offset(+3),4,8
 period,U+002E,.,latin,nanum,yes,no,offset(+3),8,8
 slash,U+002F,/,latin,nanum,yes,no,soften_corners(4); offset(+3),4,8
 zero,U+0030,0,latin,nanum,yes,no,offset(+3),32,32

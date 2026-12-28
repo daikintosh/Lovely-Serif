@@ -121,6 +121,10 @@ async function test(browser, base, target, width, language, dark) {
     await loaded('Lovely Serif Std');
     assert.match(await input.evaluate(e => getComputedStyle(e).fontFamily), /Lovely Serif Std/);
     assert.equal(await warning(), false);
+    const discretionary = 'type\u00adsetting';
+    await input.fill(discretionary);
+    assert.equal(await warning(), false, 'soft hyphen is a layout control');
+    assert.equal(await input.inputValue(), discretionary);
     const decomposed = 'がぱ Tōkyō café'.normalize('NFD');
     await input.fill(decomposed);
     assert.equal(await warning(), false);
@@ -139,7 +143,12 @@ async function test(browser, base, target, width, language, dark) {
       await page.locator('[data-sample="' + key + '"]').click();
       assert.equal(await warning(), false, 'unsupported sample ' + key);
     }
-    for (const id of ['vertical', 'palt', 'kern', 'liga']) await page.locator('#' + id).click();
+    const spacing = () => input.evaluate(e => e.style.fontFeatureSettings);
+    assert.match(await spacing(), /"chws"(?! 0)/);
+    await page.locator('#vertical').click();
+    assert.match(await spacing(), /"vchw"(?! 0)/);
+    for (const id of ['palt', 'kern', 'liga']) await page.locator('#' + id).click();
+    assert.match(await spacing(), /"vchw" 0/);
     assert.equal(await input.evaluate(e => getComputedStyle(e).writingMode), 'vertical-rl');
     assert.match(await input.evaluate(e => e.style.fontFeatureSettings), /vpal/);
     for (const id of ['size', 'tracking', 'leading']) await page.locator('#' + id).press('End');

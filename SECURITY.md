@@ -4,7 +4,7 @@
 
 [Lovely Serif の公式ページ](https://github.com/daikintosh/Lovely-Serif)から入手してください。セキュリティ修正は最新の正式版を対象にし、版番号を上げて公開します。
 
-Mac で Desktop だけを確認する場合は、ダウンロード先で次のコマンドを実行します。表示された64桁を、その版の [SHA256SUMS.txt](https://github.com/daikintosh/Lovely-Serif/blob/v0.2.1/release/SHA256SUMS.txt) の `LovelySerif-Desktop.zip` の行と照合します。
+Mac で Desktop だけを確認する場合は、ダウンロード先で次のコマンドを実行します。表示された64桁を、その版の [SHA256SUMS.txt](https://github.com/daikintosh/Lovely-Serif/blob/v0.2.2/release/SHA256SUMS.txt) の `LovelySerif-Desktop.zip` の行と照合します。
 
 ```sh
 shasum -a 256 LovelySerif-Desktop.zip
@@ -16,11 +16,11 @@ Windows PowerShell では `Get-FileHash .\LovelySerif-Desktop.zip -Algorithm SHA
 
 ### 配布元も確かめる
 
-v0.2.1 の5ファイルには GitHub のビルド証明があります。[GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) にログインした状態で、確認したいファイルがあるフォルダから実行します。コマンドは Mac と Linux 用です。ファイル名は置き換えられます。
+v0.2.2 の5ファイルには GitHub のビルド証明があります。[GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) にログインした状態で、確認したいファイルがあるフォルダから実行します。コマンドは Mac と Linux 用です。ファイル名は置き換えられます。
 
 ```sh
 repo=daikintosh/Lovely-Serif
-commit=$(gh api "repos/$repo/commits/v0.2.1" --jq .sha) &&
+commit=$(gh api "repos/$repo/commits/v0.2.2" --jq .sha) &&
 gh attestation verify LovelySerif-Desktop.zip --repo "$repo" \
   --signer-workflow "$repo/.github/workflows/release.yml" \
   --source-digest "$commit" --deny-self-hosted-runners
@@ -37,13 +37,13 @@ gh attestation verify LovelySerif-Desktop.zip --repo "$repo" \
 
 Use the download links on the [Lovely Serif project page](https://github.com/daikintosh/Lovely-Serif). Security fixes target the current stable version and ship under a new version number.
 
-Compare the SHA-256 of the file you downloaded with its entry in the [versioned manifest for v0.2.1](https://github.com/daikintosh/Lovely-Serif/blob/v0.2.1/release/SHA256SUMS.txt). Use the macOS command above, `sha256sum LovelySerif-Desktop.zip` on Linux, or `Get-FileHash .\LovelySerif-Desktop.zip -Algorithm SHA256` in PowerShell. Substitute the exact filename for other assets.
+Compare the SHA-256 of the file you downloaded with its entry in the [versioned manifest for v0.2.2](https://github.com/daikintosh/Lovely-Serif/blob/v0.2.2/release/SHA256SUMS.txt). Use the macOS command above, `sha256sum LovelySerif-Desktop.zip` on Linux, or `Get-FileHash .\LovelySerif-Desktop.zip -Algorithm SHA256` in PowerShell. Substitute the exact filename for other assets.
 
 If the values differ, leave the file closed and check the source and version. A matching digest verifies that you have the same bytes as the reference. A checksum alone cannot identify the producer.
 
 ### Verify provenance
 
-All five v0.2.1 downloads carry [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). With an authenticated [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify), use the shell commands above on macOS or Linux. Change the filename for another download. Check the original archive before extracting it.
+All five v0.2.2 downloads carry [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). With an authenticated [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify), use the shell commands above on macOS or Linux. Change the filename for another download. Check the original archive before extracting it.
 
 The command checks that the file matches a digest attested by this repository’s release workflow at the tagged commit on a GitHub-hosted runner. It cannot establish that a font is free of defects. These attestations are unavailable for v0.2.0.
 
