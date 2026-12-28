@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import sys
 import tempfile
 import urllib.request
@@ -47,6 +48,19 @@ def sha256(path: str) -> str:
 REGULAR = ("NanumMyeongjo-Regular.ttf", "NotoSerifJP-Regular.otf")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Fail before making a second request, even to another path on the same host.
+        fp.close()
+        raise ValueError("Unexpected redirect from pinned font URL")
+
+
+def _download(url):
+    if not re.fullmatch(r"https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[a-f0-9]{40}/[\w./-]+", url):
+        raise ValueError("Expected a pinned upstream font URL")
+    return urllib.request.build_opener(_NoRedirect()).open(url, timeout=60)
+
+
 def fetch(dest_dir: str, names=None) -> None:
     """Only replace the cache with a verified complete file on the same filesystem."""
     root = Path(dest_dir)
@@ -60,9 +74,9 @@ def fetch(dest_dir: str, names=None) -> None:
         print(f"fetch   {name}")
         with tempfile.TemporaryDirectory(dir=root) as work:
             target = Path(work) / name
-            with urllib.request.urlopen(meta["url"], timeout=60) as response, target.open("xb") as f:
-                if not response.geturl().startswith("https://raw.githubusercontent.com/"):
-                    raise ValueError("Unexpected upstream host")
+            with _download(meta["url"]) as response, target.open("xb") as f:
+                if response.geturl() != meta["url"] or response.status != 200:
+                    raise ValueError("Unexpected upstream response")
                 size = 0
                 while chunk := response.read(1 << 20):
                     size += len(chunk)

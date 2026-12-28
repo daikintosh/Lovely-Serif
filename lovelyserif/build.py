@@ -536,6 +536,15 @@ def assemble(noto: TTFont, nanum: TTFont, nanum_glyphs: Dict[int, Glyph]) -> Mas
     from .ligatures import compose_ligatures, LIGATURES
     if compose_ligatures(m) != len(LIGATURES):
         raise ValueError("Expected all five Latin ligatures in the assembled font")
+    # Guard against ink contact at the overhang of f and the terminal f in ff.
+    # In 1000 units/em, measured after the design pass. Keep glyph metrics and
+    # the pair advances of unrelated words unchanged, including with liga off.
+    for letters, advance in (("NÑŃŇ", 8), ("UÙÚÛÜŨŪŬ", 14), ("VĨ", 20), ("W", 24),
+                             ("Î", 34), ("ìＷ", 36), ("Ŋ]\\", 12)):
+        for left in "fﬀ":
+            for right in letters:
+                if ord(right) in m.cmap:  # Lab subsets can omit accented letters.
+                    m.kerning[m.cmap[ord(left)], m.cmap[ord(right)]] = advance
     log(f"assembled {len(m.order)} glyphs; {replaced} Latin glyphs from Nanum, {synth} fullwidth synthesised, {composed} accented letters composed, {added} Nanum-only glyphs added, "
         f"{len(m.kerning)} kern pairs, {len(m.uvs)} UVS selectors")
     return m

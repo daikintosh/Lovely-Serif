@@ -116,6 +116,16 @@ class ReleaseFonts(unittest.TestCase):
                     self.assertEqual(joined, shape(chr(cp)))
                     self.assertEqual(joined[0][1] - sum(pos[1] for pos in split), 10 if text.endswith("l") else 0)
                 self.assertEqual(sum(p[1] for p in shape("office")), sum(p[1] for p in shape("office", liga=False)))
+                for ch in "NÑŃŇUÙÚÛÜŨŪŬVĨWÎìＷŊ]\\":
+                    with self.subTest(letter=ch):
+                        joined = shape("ff" + ch, liga=True)
+                        split = shape("ff" + ch, liga=False)
+                        self.assertEqual(len(joined), 2)
+                        self.assertEqual(len(split), 3)
+                        self.assertGreater(joined[0][1], shape("ff", liga=True)[0][1])
+                        self.assertGreater(split[1][1], shape("f")[0][1])
+                        self.assertEqual(sum(p[1] for p in joined), sum(p[1] for p in split))
+                        self.assertEqual(joined, shape("ff" + unicodedata.normalize("NFD", ch), liga=True))
                 for ch in "あのりはかす「」、。ー":
                     v = shape(ch, vertical=True)
                     self.assertNotEqual(shape(ch)[0][0], v[0][0])
@@ -180,8 +190,27 @@ class Safeguards(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_names(files)
 
+    def test_only_download_directly_from_pinned_urls(self):
+        url = sources.SOURCES[sources.REGULAR[0]]["url"]
+        with patch.object(sources.urllib.request, "build_opener") as factory:
+            for invalid in [url.replace("https:", "http:"), url.replace(".com/", ".com.invalid/"),
+                            "https://raw.githubusercontent.com/google/fonts/main/file.ttf"]:
+                with self.assertRaises(ValueError):
+                    sources._download(invalid)
+            factory.assert_not_called()
+            sources._download(url)
+            factory.return_value.open.assert_called_once_with(url, timeout=60)
+            handler, = factory.call_args.args
+            self.assertIsInstance(handler, sources.urllib.request.HTTPRedirectHandler)
+            stream = io.BytesIO()
+            with self.assertRaisesRegex(ValueError, "redirect"):
+                handler.redirect_request(None, stream, 302, "Found", {}, url + ".other")
+            self.assertTrue(stream.closed)
+
     def test_untrusted_download_does_not_replace_cache(self):
         class Reply(io.BytesIO):
+            status = 200
+
             def geturl(self):
                 return self.origin
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,7 +220,7 @@ class Safeguards(unittest.TestCase):
             for url in ("https://raw.githubusercontent.com.invalid/asset", sources.SOURCES[name]["url"]):
                 reply = Reply(b"incomplete font")
                 reply.origin = url
-                with patch.object(sources.urllib.request, "urlopen", return_value=reply), self.assertRaises(ValueError):
+                with patch.object(sources, "_download", return_value=reply), self.assertRaises(ValueError):
                     sources.fetch(tmp, [name])
                 self.assertEqual(path.read_bytes(), b"old")
                 self.assertEqual(list(path.parent.iterdir()), [path])
