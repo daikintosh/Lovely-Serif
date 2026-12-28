@@ -113,7 +113,8 @@ def jis_nonkanji() -> Set[int]:
 
 
 def latin_set() -> Set[int]:
-    return _range_set(LATIN_BLOCKS)
+    # U+00AD marks a possible break. Leave the inserted glyph to the layout engine.
+    return _range_set(LATIN_BLOCKS) - {0x00AD}
 
 
 def symbol_set() -> Set[int]:
@@ -125,7 +126,7 @@ def target_set() -> Set[int]:
     # drop Greek / Cyrillic (not a target for Lovely Serif)
     s -= set(range(0x0370, 0x0500))
     s -= set(range(0x0180, 0x0250))   # Latin Extended-B (pinyin letters in JIS X 0213) — no case pairs available
-    s -= {0x0000}
+    s -= {0x0000, 0x00AD}
     from .config import EXCLUDE_CODEPOINTS
     s -= EXCLUDE_CODEPOINTS
     return s

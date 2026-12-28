@@ -46,7 +46,7 @@ def write_reports(m, status: Dict[str, dict], report_dir: str) -> None:
         "# Coverage", "",
         f"| set | present | total |", "|---|---|---|",
         f"| ASCII (U+0020–007E) | {sum(1 for c in range(0x20,0x7F) if c in cmap)} | 95 |",
-        f"| Latin-1 Supplement | {sum(1 for c in range(0xA0,0x100) if c in cmap)} | 96 |",
+        f"| Latin-1 Supplement (U+00AD is a line-break control) | {sum(1 for c in range(0xA0,0x100) if c in cmap)} | 96 |",
         f"| Hiragana (U+3041–3096, 3099–309F) | {sum(1 for c in list(range(0x3041,0x3097))+list(range(0x3099,0x30A0)) if c in cmap)} | 93 (ゑ excluded on purpose) |",
         f"| Katakana (U+30A0–30FF) | {sum(1 for c in range(0x30A0,0x3100) if c in cmap)} | 96 (ヱ ヹ excluded on purpose) |",
         f"| JIS X 0208 kanji (levels 1+2) | {sum(1 for c in jis208 if c in cmap)} | {len(jis208)} |",

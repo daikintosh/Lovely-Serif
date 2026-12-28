@@ -31,6 +31,7 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+from fontTools.ttLib.tables._g_l_y_f import dropImpliedOnCurvePoints
 from fontTools.ttLib.tables.ttProgram import Program
 
 from . import config as C
@@ -92,6 +93,7 @@ class Master:
     old_names: Dict[str, str] = field(default_factory=dict)        # new -> old (cidNNNNN)
     uvs: Dict[int, List[Tuple[int, Optional[str]]]] = field(default_factory=dict)
     kerning: Dict[Tuple[str, str], int] = field(default_factory=dict)
+    operator_spacing: Dict[str, Tuple[int, int]] = field(default_factory=dict)
     skeleton: Optional[TTFont] = None
 
 
@@ -633,6 +635,21 @@ def design_pass(m: Master) -> Dict[str, dict]:
         m.glyphs[name] = g
         status[name] = dict(category=cat, source=g.source, modified=bool(g.notes), notes=list(g.notes),
                             nodes_before=before.node_count(), nodes_after=g.node_count(), hand_edit=edited)
+    # Use the final ink bounds. Corner rounding changes the extrema of < and >.
+    # Retain the previous spacing for palt; compare outlines at a common origin.
+    for char in "+¬=<>−":
+        name = m.cmap.get(ord(char))
+        if name is None:
+            continue
+        operator = m.glyphs[name]
+        pen = BoundsPen(None)
+        operator.draw(pen)
+        xmin, _, xmax, _ = pen.bounds
+        dx = round((C.UPM - xmin - xmax) / 2)
+        m.operator_spacing[name] = (-dx, round(operator.width) - C.UPM)
+        operator.transform(dx=dx)
+        operator.width = C.UPM
+        m.originals[name].transform(dx=dx)
     if retried:
         log(f"design pass: {len(retried)} glyphs re-shaped with smaller radii to avoid self-intersection: {' '.join(retried[:20])}")
     return status
@@ -741,6 +758,26 @@ def _add_kern_feature(gpos, pairs: Dict[Tuple[str, str], int], glyph_map: Dict[s
             ls.FeatureIndex.append(fi); ls.FeatureCount = len(ls.FeatureIndex)
 
 
+def _add_proportional_operators(font, adjustments):
+    """Append a single-position lookup to the existing proportional alternates."""
+    from fontTools.otlLib import builder as otl
+    if not adjustments:
+        return
+    gpos = font["GPOS"].table
+    features = [record.Feature for record in gpos.FeatureList.FeatureRecord if record.FeatureTag == "palt"]
+    if not features:
+        return  # A lab subset may have no Japanese positioning features.
+    values = {name: otl.buildValue({"XPlacement": dx, "XAdvance": advance})
+              for name, (dx, advance) in adjustments.items()}
+    lookup = otl.buildLookup(otl.buildSinglePos(values, font.getReverseGlyphMap()))
+    index = len(gpos.LookupList.Lookup)
+    gpos.LookupList.Lookup.append(lookup)
+    gpos.LookupList.LookupCount = index + 1
+    for feature in features:
+        feature.LookupListIndex.append(index)
+        feature.LookupCount = len(feature.LookupListIndex)
+
+
 def _common_tables(fb: FontBuilder, m: Master, is_ttf: bool, tmpdir: str) -> None:
     font = fb.font
     fb.setupCharacterMap(m.cmap)
@@ -778,8 +815,13 @@ def _common_tables(fb: FontBuilder, m: Master, is_ttf: bool, tmpdir: str) -> Non
     vmet = {}
     for name in m.order:
         adv, origin = m.vmetrics[name]
-        b = m.glyphs[name].bounds()
-        ymax = b[3] if b else 0
+        if is_ttf:
+            # TrueType derives the vertical origin from the encoded quadratic
+            # control box, which can differ from the original cubic bounds.
+            ymax = getattr(font["glyf"][name], "yMax", 0)
+        else:
+            bounds = m.glyphs[name].bounds()
+            ymax = bounds[3] if bounds else 0
         vmet[name] = (adv, int(round(origin - ymax)))
     fb.setupVerticalMetrics(vmet)
     fb.setupVerticalHeader(ascent=C.METRICS["vheaAscent"], descent=C.METRICS["vheaDescent"], lineGap=C.METRICS["vheaLineGap"])
@@ -795,6 +837,9 @@ def _common_tables(fb: FontBuilder, m: Master, is_ttf: bool, tmpdir: str) -> Non
         _strip_feature(font["GPOS"].table, "mark")
         _strip_feature(font["GPOS"].table, "mkmk")
         _add_kern_feature(font["GPOS"].table, m.kerning, font.getReverseGlyphMap())
+        _add_proportional_operators(font, m.operator_spacing)
+        from .spacing import add_contextual_spacing
+        add_contextual_spacing(font)
         _sort_features(font["GPOS"].table)
     if "GSUB" in font:
         _sort_features(font["GSUB"].table)
@@ -882,6 +927,8 @@ def compile_ttf(m: Master, tmpdir: str, max_err: float = 1.0) -> TTFont:
         pen = Cu2QuPen(tp, max_err=max_err, reverse_direction=True)
         g.draw(pen)
         glyf[name] = tp.glyph()
+        # TrueType reconstructs exact midpoints between quadratic controls.
+        dropImpliedOnCurvePoints(glyf[name])
     fb.setupGlyf(glyf)
     metrics = {}
     for name in m.order:

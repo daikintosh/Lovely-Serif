@@ -1,0 +1,93 @@
+name: Reproduce the reviewed master and four font files
+on:
+  push:
+    branches: ['prep/regular-0.2.2']
+    paths: ['sources/master.sha256']
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    if: >-
+      github.repository == 'daikintosh/Lovely-Serif' &&
+      github.ref == 'refs/heads/prep/regular-0.2.2' &&
+      github.event.before == '801a8c79eef7fb7c053ddc2f27a15c3d9391f619'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      checksum: ${{ steps.rebuild.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Rebuild the master and compare every member to the reviewed snapshot
+        id: rebuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+          python -m pip check
+          test "$GITHUB_REF_NAME" = "prep/regular-$(python -c 'import lovelyserif; print(lovelyserif.__version__)')"
+          python scripts/build.py --fetch --no-reports
+          python scripts/check_master.py
+          python scripts/make_webfonts.py
+          (cd fonts && sha256sum --check --strict SHA256SUMS.txt)
+          echo "00bf20f0db887a70dd168c97919f4c612646a9cdb55cc78d5c3ce272951aba46  sources/LovelySerif-Regular.ufo.zip" | sha256sum --check --strict -
+          echo "checksum=$(sha256sum sources/LovelySerif-Regular.ufo.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reviewed-master
+          path: |
+            sources/LovelySerif-Regular.ufo.zip
+            fonts/LovelySerif-Regular.otf
+            fonts/LovelySerif-Regular.ttf
+            fonts/LovelySerif-Regular.woff2
+            fonts/LovelySerif-Regular-std.woff2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  record:
+    needs: rebuild
+    if: >-
+      github.repository == 'daikintosh/Lovely-Serif' &&
+      github.ref == 'refs/heads/prep/regular-0.2.2' &&
+      github.event.before == '801a8c79eef7fb7c053ddc2f27a15c3d9391f619'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            sources
+            fonts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reviewed-master
+          path: ${{ runner.temp }}/master
+      - name: Record only the five verified binaries on the preparation branch
+        env:
+          EXPECTED: ${{ needs.rebuild.outputs.checksum }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          files=(sources/LovelySerif-Regular.ufo.zip fonts/LovelySerif-Regular.otf fonts/LovelySerif-Regular.ttf
+                 fonts/LovelySerif-Regular.woff2 fonts/LovelySerif-Regular-std.woff2)
+          test ! -L sources && test ! -L fonts || exit 1
+          for file in "${files[@]}"; do
+            test ! -L "$file"
+            test -f "$RUNNER_TEMP/master/$file" && test ! -L "$RUNNER_TEMP/master/$file" || exit 1
+            install -m 644 "$RUNNER_TEMP/master/$file" "$file"
+          done
+          echo "$EXPECTED  sources/LovelySerif-Regular.ufo.zip" | sha256sum --check --strict -
+          (cd fonts && sha256sum --check --strict SHA256SUMS.txt)
+          git add -- "${files[@]}"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record the verified 0.2.2 master and fonts" -- "${files[@]}"
+          git push origin "HEAD:$GITHUB_REF"

@@ -10,7 +10,7 @@ if MINOR > 9 or PATCH > 99:
     raise ValueError("Review the three-digit OpenType version scheme")
 VERSION_FIXED = MAJOR + (MINOR * 100 + PATCH) / 1000
 PROJECT_URL = "https://github.com/daikintosh/Lovely-Serif"
-BUILD_EPOCH = 1798428600  # 2026-12-28 03:30 UTC. Keep constant for this release.
+BUILD_EPOCH = 1798432800  # 2026-12-28 04:40 UTC. Keep constant for this release.
 FAMILY = "Lovely Serif"
 FAMILY_JA = "ラブリーセリフ"
 STYLE = "Regular"
@@ -35,7 +35,8 @@ DESCRIPTION = (
     "softened corners, rounded stroke ends and brush-like terminals."
 )
 
-# Vertical metrics follow Noto Serif JP so the font can replace it 1:1 on a web page.
+# OS/2 must describe the ideographic em box, consistent with BASE and VORG.
+# The hhea and Windows metrics leave space above and below accented Latin.
 METRICS = dict(
     typoAscender=880, typoDescender=-120, typoLineGap=0,
     winAscent=1151, winDescent=286,
